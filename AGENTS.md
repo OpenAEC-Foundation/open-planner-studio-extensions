@@ -70,4 +70,4 @@ zolang het CI-artefact nog niet met bijpassende catalogusmetadata is gecommit. N
 geen `continue-on-error` toevoegen en geen uitzondering voor een voorbereidings-PR maken.
 Download het artefact met `gh run download`, inspecteer het, voeg de ZIP met `git add -f` toe en pas alleen
 de tutorials-entry plus de echte `lastUpdated`-datum aan. Een volgende gewone push controleert die commit opnieuw.
-Het volledige recept en de integratievoorwaarde voor PR #6 staan in `extensions/tutorials/README.md`.
+Het volledige recept staat in `extensions/tutorials/README.md`.

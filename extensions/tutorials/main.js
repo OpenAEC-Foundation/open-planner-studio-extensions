@@ -36,8 +36,8 @@
  * taken, 45 werkdagen, 2 werkdagen speling), tutorial 3 uit `tussen-tut-3-bouwvak` (27 augustus 2027)
  * en `na-tut-3` (1 september 2027, 8 taken, 48 werkdagen), tutorial 4 uit `na-tut-4` (kloktijden van de
  * stort en de kraan, 3,25 en 3,38 dagen speling) en tutorial 5 uit `tussen-tut-5-werkregel` (30 augustus
- * 2027, 8 kritieke taken, 46 werkdagen, metselaar 5 dagen overbezet) en `na-tut-5` (17 kritieke taken,
- * nivelleervertraging 5).
+ * 2027, 8 kritieke taken, 46 werkdagen, metselaar 6 dagen overbezet) en `na-tut-5` (8 kritieke taken,
+ * nivelleervertraging 5, 0,63 dag speling over).
  *
  * Tutorial 6 en 7 komen uit `na-tut-6` (basisplanning, statusdatum 28 juni 2027, voortgang; oplevering 31 augustus
  * 2027, 10 kritieke taken, 47 werkdagen); `na-tut-7` is gelijk aan `na-tut-6` (een rapport is geen projectdata).
@@ -532,7 +532,7 @@ const deadlineCalculated = (api, date) => constraintCalculated(api) && deadlineI
 // ══════════════════════════════════════════════════════════════════════════════════════════════
 //
 // Tutorial 4 werkt op `na-tut-3`, tutorial 5 op `na-tut-4`. De getallen in de tekst (kloktijden, 3,25 en
-// 3,38 dagen speling, 12 uur kraan, 30 augustus, 46 werkdagen, 17 kritieke taken, …) komen uit de standen
+// 3,38 dagen speling, 12 uur kraan, 30 augustus, 46 werkdagen, 0,63 dag speling na nivelleren, …) komen uit de standen
 // `na-tut-4` en `na-tut-5` van de generator en uit wat-als-berekeningen op die standen (zie README).
 //
 // WAT DE EXTENSIE-API HIER NIET KAN, en wat daarvan het gevolg is:
@@ -1761,26 +1761,26 @@ const TEXT_5 = {
     intro: [
       '# Resources en nivelleren',
       '## Wat je bouwt',
-      'Je zet de mensen en machines in de planning van de aanbouw: vijf resources en twaalf toewijzingen, van de timmerploeg tot het beton voor de stort. Daarna stel je de werkregel van het stucwerk in, lees je in het histogram wie wanneer werkt en ontdek je dat één metselaar op twee muren tegelijk staat. Die overbezetting los je op met nivelleren.',
-      'Aan het eind is er geen overbezetting meer. De oplevering staat op maandag 30 augustus 2027, twee werkdagen eerder dan in tutorial 4, doordat het stucwerk met twee stukadoors korter wordt. Je hebt gezien dat nivelleren het buitenspouwblad vijf werkdagen laat wachten zonder dat de oplevering schuift, en wat dat de taak kost.',
+      'Je zet de mensen en machines in de planning van de aanbouw: vijf resources en twaalf toewijzingen, van de timmerploeg tot het beton voor de stort. Daarna stel je het taaktype van het stucwerk in, lees je in het histogram wie wanneer werkt en ontdek je dat één metselaar op twee muren tegelijk staat. Die overbezetting los je op met nivelleren.',
+      'Aan het eind is er geen overbezetting meer. De oplevering staat op maandag 30 augustus 2027, twee werkdagen eerder dan in tutorial 4, doordat het stucwerk met twee stukadoors korter wordt. Je hebt gezien dat nivelleren het buitenspouwblad vijf werkdagen laat wachten zonder dat de oplevering schuift, en hoeveel speling dat kost.',
       '## Uitgangspunt',
-      'Je hebt tutorial 4 afgerond: het project met de betonstort en de twee kraaninzetten in uren, berekend, met de oplevering op woensdag 1 september 2027. Heb je dat niet, [open dan het resultaat van tutorial 4](project://projects/nl/na-tut-4.ifc). Meldt de app daarbij *Dit bestand bevat urenplanning.*, klik dan op **Urenplanning aanzetten**.',
-      'Wil je de stappen in de app zelf doorlopen, klik dan in het lint op *Start › Tutorials › Tutorial 5*. Rechtsonder verschijnt een paneel met steeds één opdracht. Het paneel ziet zelf wanneer je een stap hebt gedaan en vertelt dan wat je ziet. Met **Toon mij** zet het paneel de stap voor je klaar. Een extensie kan geen resources, toewijzingen of werkregels aanmaken; daarom opent Toon mij in deze tutorial zo nodig een meegeleverd project als nieuw tabblad, waarin de stap al gedaan is. Bij de drie toewijsstappen is dat steeds het project met alle twaalf toewijzingen, en bij de werkregel staat ook de tweede stukadoor er al in. **Opnieuw** laadt de beginstand van een stap opnieuw: in de stap *Vijf resources aanmaken* het resultaat van tutorial 4, in *De metselaar op vier taken* dat resultaat met de vijf resources, in *De werkregel: Vast werk* het project met alle toewijzingen en in *Nivelleren* het project vóór het nivelleren.',
+      'Je hebt tutorial 4 afgerond: het project met de betonstort en de twee kraaninzetten in uren, berekend, met de oplevering op woensdag 1 september 2027. Heb je dat niet, [open dan het resultaat van tutorial 4](project://projects/nl/na-tut-4.ifc).',
+      'Wil je de stappen in de app zelf doorlopen, klik dan in het lint op *Start › Tutorials › Tutorial 5*. Rechtsonder verschijnt een paneel met steeds één opdracht. Het paneel ziet zelf wanneer je een stap hebt gedaan en vertelt dan wat je ziet. Met **Toon mij** zet het paneel de stap voor je klaar. Een extensie kan geen resources, toewijzingen of taaktypes instellen; daarom opent Toon mij in deze tutorial zo nodig een meegeleverd project als nieuw tabblad, waarin de stap al gedaan is. Bij de drie toewijsstappen is dat steeds het project met alle twaalf toewijzingen, en bij het taaktype staat ook de tweede stukadoor er al in. **Opnieuw** laadt de beginstand van een stap opnieuw: in de stap *Vijf resources aanmaken* het resultaat van tutorial 4, in *De metselaar op vier taken* dat resultaat met de vijf resources, in *Het taaktype: Vast werk* het project met alle toewijzingen en in *Nivelleren* het project vóór het nivelleren.',
     ],
     outro: [
       '## Wat je hebt geleerd',
-      '- **Een resource heeft een capaciteit en een toewijzing zet hem op een taak.** De app legt per werkdag de vraag naast *Max. eenheden*. De metselaar, met capaciteit 1, kreeg op 5 dagen 2 gevraagd: dat is overbezetting.',
-      '- **Het histogram weegt uren mee.** De kraan stond op 28 juni en 6 juli voor 0,625 en 0,75 eenheid: 5 en 6 van de 8 werkuren van die dag.',
-      '- **De werkregel bepaalt wat meebeweegt als je de inzet wijzigt.** Met Vast werk werd het stucwerk met twee stukadoors 2 werkdagen in plaats van 4 en de oplevering twee werkdagen eerder, maandag 30 augustus. Met de standaardregel was het werk verdubbeld.',
+      '- **Een resource heeft een capaciteit en een toewijzing zet hem op een taak.** De app legt per werkdag de vraag naast *Max. eenheden*. De metselaar, met capaciteit 1, kreeg op 6 dagen meer dan 1 gevraagd, op vier daarvan 2: dat is overbezetting.',
+      '- **Het histogram telt per dag de uren die op die dag vallen.** De kanaalplaten van 5 uur stonden op vrijdag 25 juni voor 0,25 en op maandag 28 juni voor 0,375 eenheid: 2 en 3 van de 8 werkuren van die dag.',
+      '- **Het taaktype bepaalt wat meebeweegt als je de inzet wijzigt.** Met Vast werk werd het stucwerk met twee stukadoors 2 werkdagen in plaats van 4 en de oplevering twee werkdagen eerder, maandag 30 augustus. Met het standaardtaaktype was het werk verdubbeld.',
       '- **Relaties kennen geen capaciteit.** Volgens de relaties mochten het binnen- en buitenspouwblad tegelijk, maar met één metselaar kan dat niet. Dat zie je pas met resources.',
-      '- **Nivelleren laat taken later beginnen, meer niet, en gebruikt daarvoor speling.** Het buitenspouwblad wachtte 5 werkdagen en de oplevering bleef op 30 augustus, maar de taak is nu kritiek: loopt hij uit, dan schuift de oplevering.',
-      'Wil je je resultaat vergelijken? [Open het eindresultaat van deze tutorial](project://projects/nl/na-tut-5.ifc). De regels achter deze tutorial staan in [Werkregels: duur, inzet en werk](docs://uitleg-werkregels) en [Nivelleren](docs://uitleg-nivelleren). Hoe je het in je eigen project doet, lees je in [Resources beheren](docs://howto-resources-beheren), [Resources toewijzen met een curve](docs://howto-resource-toewijzen) en [Werkregel kiezen](docs://howto-werkregel-kiezen). De velden van het resourcepaneel staan in [Resourcepaneel](docs://ref-resourcepaneel). Het nivelleervenster staat bij stap 3 van [Overbezetting oplossen](docs://howto-overbezetting-oplossen).',
+      '- **Nivelleren laat taken later beginnen, meer niet, en gebruikt daarvoor speling.** Het buitenspouwblad wachtte 5 werkdagen en de oplevering bleef op 30 augustus, maar er is nog maar 0,63 dag (5 uur) speling over, ook voor alles ervoor: loopt een van die taken meer dan 5 uur uit, dan schuift de oplevering.',
+      'Wil je je resultaat vergelijken? [Open het eindresultaat van deze tutorial](project://projects/nl/na-tut-5.ifc). Hoe je het in je eigen project doet, lees je in [Resources beheren](docs://howto-resources-beheren), [Resources toewijzen met een curve](docs://howto-resource-toewijzen), [Taaktype kiezen](docs://howto-werkregel-kiezen) en [Overbezetting oplossen](docs://howto-overbezetting-oplossen); het nivelleervenster staat daar bij stap 3. De velden van het resourcepaneel staan in [Resourcepaneel](docs://ref-resourcepaneel).',
     ],
     steps: {
       startpunt: {
         title: 'Het startpunt',
         task: [
-          'Zorg dat het project *Aanbouw woning* openstaat met de drie taken in uren uit tutorial 4: Fundering storten (6h), Kanaalplaatvloer leggen (5h) en Dakelementen plaatsen (6h). Heb je dat niet, [open dan het resultaat van tutorial 4](project://projects/nl/na-tut-4.ifc). Meldt de app *Dit bestand bevat urenplanning.*, klik dan op **Urenplanning aanzetten**. Kijk in de statusbalk.',
+          'Zorg dat het project *Aanbouw woning* openstaat met de drie taken in uren uit tutorial 4: Fundering storten (6u), Kanaalplaatvloer leggen (5u) en Dakelementen plaatsen (6u). Heb je dat niet, [open dan het resultaat van tutorial 4](project://projects/nl/na-tut-4.ifc). Kijk in de statusbalk.',
         ],
         explain: [
           'De statusbalk zegt *Einde: 01-09-2027* en *Kritiek pad: 8 taken, 48 werkdagen*, en er staat geen melding over resources.',
@@ -1833,15 +1833,15 @@ const TEXT_5 = {
         ],
       },
       werkregel: {
-        title: 'De werkregel: Vast werk',
+        title: 'Het taaktype: Vast werk',
         task: [
-          'Zet eerst de werkregel in beeld: klik op *Instellingen › App-instellingen* (groep Project), kies links **Planning** en zet het vinkje bij **Taaktypes gebruiken** aan. Sluit het venster met **Sluiten**. De app noemt een werkregel een *taaktype*.',
-          'Het stucwerk gaat straks met twee stukadoors werken. Selecteer **Stucwerk** (4.2) in de takenlijst. Kies in *Eigenschappen* bij **Taaktype** de regel **Vast werk**.',
-          '**Toon mij** opent hier, als nieuw tabblad, het project waarin het stucwerk al op Vast werk staat en ook de tweede stukadoor uit de volgende stap al is ingezet, berekend. Een werkregel instellen kan het paneel zelf niet. Het vinkje bij Taaktypes gebruiken is een instelling van de app: dat zet je zelf aan.',
+          'Zet eerst de taaktypes in beeld: klik op *Instellingen › App-instellingen* (groep Project), kies links **Planning** en zet het vinkje bij **Taaktypes gebruiken** aan. Sluit het venster met **Sluiten**.',
+          'Het stucwerk gaat straks met twee stukadoors werken. Selecteer **Stucwerk** (4.2) in de takenlijst. Kies in *Eigenschappen* bij **Taaktype** het taaktype **Vast werk**.',
+          '**Toon mij** opent hier, als nieuw tabblad, het project waarin het stucwerk al op Vast werk staat en ook de tweede stukadoor uit de volgende stap al is ingezet, berekend. Een taaktype instellen kan het paneel zelf niet. Het vinkje bij Taaktypes gebruiken is een instelling van de app: dat zet je zelf aan.',
         ],
         explain: [
           'Het veld Taaktype staat nu op Vast werk, en Stucwerk duurt nu 32u in plaats van 4d. Het stucwerk is niet langer of korter geworden: Vast werk rekent in uren en legt het werk vast, zodat er iets is om te beschermen: 4 dagen × 1 stukadoor × 8 uur is 32 uur. Het staat onder **Toewijzingen** in de kolom **Werk (u)**. Omdat de duur nu in uren staat, meldt de statusbalk *Verouderd — herbereken (F5)*.',
-          'De werkregel bepaalt wat de app aanpast als je de duur, de inzet of het werk wijzigt. Bij **Vast werk** blijft het werk staan en volgt de duur de inzet; het rondje met de i naast het veld zegt dat ook. Meer: [Taaktype kiezen](docs://uitleg-werkregels).',
+          'Het taaktype bepaalt wat de app aanpast als je de duur, de inzet of het werk wijzigt. Bij **Vast werk** blijft het werk staan en volgt de duur de inzet; het rondje met de i naast het veld zegt dat ook. Meer: [Taaktype kiezen](docs://howto-werkregel-kiezen).',
         ],
       },
       'tweede-stukadoor': {
@@ -1852,7 +1852,7 @@ const TEXT_5 = {
         ],
         explain: [
           'Stucwerk duurt nu 16u in plaats van 32u: 2 werkdagen van 8 uur in plaats van 4. De statusbalk meldt nog steeds *Verouderd — herbereken (F5)*. Het werk is gelijk gebleven: onder **Werk (u)** staat nog 32 uur, en met twee stukadoors per dag is dat 16 uur, 2 werkdagen.',
-          'Onder de standaardregel *Vaste duur en inzet* was het stucwerk 4 werkdagen blijven duren en was het werk verdubbeld naar 64 uur: je betaalt dan twee stukadoors voor hetzelfde werk. Onder Vast werk volgt de duur de inzet.',
+          'Onder het standaardtaaktype *Vaste duur en inzet* was het stucwerk 4 werkdagen blijven duren en was het werk verdubbeld naar 64 uur: je betaalt dan twee stukadoors voor hetzelfde werk. Onder Vast werk volgt de duur de inzet.',
         ],
       },
       berekenen: {
@@ -1871,8 +1871,8 @@ const TEXT_5 = {
           'Klik op *Resources › Histogram › Histogram*. Onder de Gantt opent het histogram, met links een lijst van de resources. Staat er nog een taak geselecteerd (het Stucwerk uit de vorige stappen), druk dan eerst op Esc: met een geselecteerde taak toont het histogram alleen de resources van die taak. Klik daarna in de lijst op **Mobiele kraan**. Bedekt dit paneel de lijst, kies de kraan dan met *Resources › Histogram › Volgende*.',
         ],
         explain: [
-          'Het histogram toont per werkdag hoeveel van de resource gevraagd wordt, onder dezelfde tijdlijn als de Gantt. Bij de Mobiele kraan staan twee smalle balken: op maandag 28 juni (de kanaalplaten) en op dinsdag 6 juli (de dakelementen). Ze reiken niet tot de bovenkant van de schaal (*1 eenheden*): de balken zijn 5/8 en 6/8 van een eenheid hoog, 0,625 en 0,75.',
-          'Dat komt door de uren. Een kraaninzet van 5 uur is 5 van de 8 werkuren van die dag en telt dus voor 0,625 mee, 6 uur voor 0,75. Een urentaak weegt naar rato van zijn uren mee, ook als hij korter is dan een dag.',
+          'Het histogram toont per werkdag hoeveel van de resource gevraagd wordt, onder dezelfde tijdlijn als de Gantt. Bij de Mobiele kraan staan vier smalle balken, twee per taak: vrijdag 25 juni en maandag 28 juni (de kanaalplaten), maandag 5 juli en dinsdag 6 juli (de dakelementen). Geen ervan reikt tot de bovenkant van de schaal (*1 eenheden*): ze zijn 0,25, 0,375, 0,625 en 0,125 eenheid hoog, oftewel 2, 3, 5 en 1 van de 8 werkuren van die dag.',
+          'Dat komt door de uren. Een urentaak telt per dag mee met de uren die op die dag vallen. De kanaalplaatvloer (5 uur) begint vrijdag om 14:00, als het funderingsmetselwerk klaar is: 2 uur op vrijdagmiddag en 3 uur op maandagochtend. De dakelementen (6 uur) beginnen maandag 5 juli om 10:00, als het binnenspouwblad klaar is: 5 uur die dag en 1 uur op dinsdag.',
         ],
       },
       overbezetting: {
@@ -1881,8 +1881,8 @@ const TEXT_5 = {
           'Kijk in het lint bij *Resources › Overallocatie*: daar staat in het rood *1 resource*. Klik op de melding *⚠ 1 resource(s) overbezet* onderaan in de statusbalk. Rechts opent het paneel *Waarschuwingen*. Klik op de regel van de **Metselaar**.',
         ],
         explain: [
-          'Het paneel meldt bij de Metselaar *Overbezet op 5 dag(en) (29-06-2027 – 05-07-2027)*. De app zet het histogram op de Metselaar en selecteert de taken van de metselaar. Op die vijf dagen steken de balken rood uit boven de lijn van de capaciteit: de planning vraagt 2 eenheden van een metselaar die er 1 heeft.',
-          'De oorzaak zit in de relaties uit tutorial 2. Binnenspouwblad en Buitenspouwblad hangen allebei aan de kanaalplaatvloer, dus ze beginnen allebei op dinsdag 29 juni, en beide staan op dezelfde metselaar. Een relatie legt alleen een volgorde vast en weet niet hoeveel mensen er zijn. Dat zie je pas met resources.',
+          'Het paneel meldt bij de Metselaar *Overbezet op 6 dag(en) (28-06-2027 – 05-07-2027)*. De app zet het histogram op de Metselaar en selecteert de taken van de metselaar. Op die zes dagen steken de balken rood uit boven de lijn van de capaciteit. Van dinsdag 29 juni tot en met vrijdag 2 juli vraagt de planning 2 eenheden van een metselaar die er 1 heeft; op maandag 28 juni en maandag 5 juli 1,25 en 1,375, omdat de muren daar niet de hele dag lopen.',
+          'De oorzaak zit in de relaties uit tutorial 2. Binnenspouwblad en Buitenspouwblad hangen allebei aan de kanaalplaatvloer, dus ze beginnen allebei op maandag 28 juni om 10:00, en beide staan op dezelfde metselaar. Een relatie legt alleen een volgorde vast en weet niet hoeveel mensen er zijn. Dat zie je pas met resources.',
         ],
       },
       nivelleren: {
@@ -1891,12 +1891,12 @@ const TEXT_5 = {
           'Klik op *Resources › Nivellering › Nivelleren…*. Het venster *Resources nivelleren* opent. Laat het vakje *Alleen binnen speling nivelleren (smoothing) — projecteinddatum blijft vast* uit staan. Onder **Resources** staan de resources die genivelleerd worden; het beton hoort er niet bij, want een materiaal wordt niet genivelleerd. Klik op **Berekenen**, lees het voorstel en klik op **Toepassen**.',
         ],
         explain: [
-          'Het voorstel meldt *Projecteinddatum: ongewijzigd (30-08-2027)* en toont één regel: **Buitenspouwblad metselen**, oude start 29-06-2027, nieuwe start 06-07-2027, *5 d*. Na Toepassen staat bij *Resources › Overallocatie* *Geen* en is de waarschuwing uit de statusbalk verdwenen. Het buitenspouwblad loopt nu van dinsdag 6 juli tot en met dinsdag 13 juli.',
-          'Waarom het buitenspouwblad en niet het binnenspouwblad? Beide hebben dezelfde prioriteit, en de app zet eerst de taak met de minste speling neer: het binnenspouwblad (3 werkdagen speling) blijft staan en het buitenspouwblad (5) wijkt. Het wijkt tot de eerste dag waarop de metselaar vrij is, 5 werkdagen later: de nivelleervertraging.',
-          'En waarom schuift de oplevering niet? Het buitenspouwblad had 5 werkdagen speling, omdat de kozijnen sinds tutorial 3 pas op 14 juli komen. Nivelleren gebruikt die speling op. Het buitenspouwblad heeft er nu 0 en is kritiek: de statusbalk zegt *Kritiek pad: 17 taken, 46 werkdagen*, tegen 8 taken ervoor. Loopt het buitenspouwblad nu uit, dan schuift de oplevering. Meer: [Nivelleren](docs://uitleg-nivelleren).',
+          'Het voorstel meldt *Projecteinddatum: ongewijzigd (30-08-2027)* en toont één regel: **Buitenspouwblad metselen**, oude start 28-06-2027 10:00, nieuwe start 05-07-2027 10:00, *5 d*. Na Toepassen staat bij *Resources › Overallocatie* *Geen* en is de waarschuwing uit de statusbalk verdwenen. Het buitenspouwblad loopt nu van maandag 5 juli 10:00 tot dinsdag 13 juli 10:00.',
+          'Waarom het buitenspouwblad en niet het binnenspouwblad? Beide hebben dezelfde prioriteit, en de app zet eerst de taak met de minste speling neer: het binnenspouwblad (3,88 dagen speling) blijft staan en het buitenspouwblad (5,63) wijkt. Het wijkt tot het moment waarop de metselaar vrij is, maandag 5 juli om 10:00, als het binnenspouwblad klaar is: 5 werkdagen later. Dat is de nivelleervertraging.',
+          'En waarom schuift de oplevering niet? Het buitenspouwblad had 5,63 dagen speling, omdat de kozijnen sinds tutorial 3 pas op 14 juli komen. Nivelleren gebruikt daar 5 werkdagen van. Er blijft 0,63 dag over, 5 uur: het buitenspouwblad is niet kritiek en de statusbalk zegt nog steeds *Kritiek pad: 8 taken, 46 werkdagen*. Maar die 5 uur geldt nu ook voor alles ervoor, van Start bouw tot en met de kanaalplaatvloer: die taken hadden 3,88 dagen speling en hangen nu via het buitenspouwblad aan de kozijnen. Loopt een van die taken meer dan 5 uur uit, dan schuift de oplevering. Meer: [Overbezetting oplossen](docs://howto-overbezetting-oplossen).',
         ],
         panelOnly: [
-          'Wil je je resultaat vergelijken? [Open het eindresultaat van deze tutorial](project://projects/nl/na-tut-5.ifc). Meer over de regels lees je in [Werkregels: duur, inzet en werk](docs://uitleg-werkregels) en [Nivelleren](docs://uitleg-nivelleren). Hoe je het in je eigen project doet, lees je in [Resources beheren](docs://howto-resources-beheren), [Resources toewijzen met een curve](docs://howto-resource-toewijzen) en [Werkregel kiezen](docs://howto-werkregel-kiezen). De velden van het resourcepaneel staan in [Resourcepaneel](docs://ref-resourcepaneel). Het nivelleervenster staat bij stap 3 van [Overbezetting oplossen](docs://howto-overbezetting-oplossen).',
+          'Wil je je resultaat vergelijken? [Open het eindresultaat van deze tutorial](project://projects/nl/na-tut-5.ifc). Hoe je het in je eigen project doet, lees je in [Resources beheren](docs://howto-resources-beheren), [Resources toewijzen met een curve](docs://howto-resource-toewijzen), [Taaktype kiezen](docs://howto-werkregel-kiezen) en [Overbezetting oplossen](docs://howto-overbezetting-oplossen); het nivelleervenster staat daar bij stap 3. De velden van het resourcepaneel staan in [Resourcepaneel](docs://ref-resourcepaneel).',
         ],
       },
     },
@@ -1907,26 +1907,26 @@ const TEXT_5 = {
     intro: [
       '# Resources and leveling',
       '## What you build',
-      'You put the people and machines into the schedule for the extension: five resources and twelve assignments, from the carpentry crew to the concrete for the pour. Then you set the work rule of the plastering, read in the histogram who works when and find out that one bricklayer is standing on two walls at once. You solve that overallocation with leveling.',
-      'At the end there is no overallocation left. The handover is on Monday 30 August 2027, two working days earlier than in tutorial 4, because the plastering gets shorter with two plasterers. You have seen that leveling makes the outer cavity leaf wait five working days without the handover moving, and what that costs the task.',
+      'You put the people and machines into the schedule for the extension: five resources and twelve assignments, from the carpentry crew to the concrete for the pour. Then you set the task type of the plastering, read in the histogram who works when and find out that one bricklayer is standing on two walls at once. You solve that overallocation with leveling.',
+      'At the end there is no overallocation left. The handover is on Monday 30 August 2027, two working days earlier than in tutorial 4, because the plastering gets shorter with two plasterers. You have seen that leveling makes the outer cavity leaf wait five working days without the handover moving, and how much float that costs.',
       '## Starting point',
-      'You have finished tutorial 4: the project with the concrete pour and the two crane jobs in hours, calculated, with the handover on Wednesday 1 September 2027. If you have not, [open the result of tutorial 4](project://projects/en/na-tut-4.ifc). If the app then says *This file contains hour-based planning.*, click **Enable hour planning**.',
-      'To walk through the steps in the app itself, click *Home › Tutorials › Tutorial 5* on the ribbon. A panel appears at the bottom right with one instruction at a time. The panel notices when you have done a step and then tells you what you see. **Show me** sets the step up for you. An extension cannot create resources, assignments or work rules, so in this tutorial Show me opens a supplied project as a new tab if needed, in which the step has already been done. For the three assignment steps that is always the project with all twelve assignments, and for the work rule the second plasterer is already in it too. **Start over** reloads the starting point of a step: in the step *Creating five resources* the result of tutorial 4, in *The bricklayer on four tasks* that result with the five resources, in *The work rule: Fixed work* the project with all assignments and in *Leveling* the project before leveling.',
+      'You have finished tutorial 4: the project with the concrete pour and the two crane jobs in hours, calculated, with the handover on Wednesday 1 September 2027. If you have not, [open the result of tutorial 4](project://projects/en/na-tut-4.ifc).',
+      'To walk through the steps in the app itself, click *Home › Tutorials › Tutorial 5* on the ribbon. A panel appears at the bottom right with one instruction at a time. The panel notices when you have done a step and then tells you what you see. **Show me** sets the step up for you. An extension cannot set up resources, assignments or task types, so in this tutorial Show me opens a supplied project as a new tab if needed, in which the step has already been done. For the three assignment steps that is always the project with all twelve assignments, and for the task type the second plasterer is already in it too. **Start over** reloads the starting point of a step: in the step *Creating five resources* the result of tutorial 4, in *The bricklayer on four tasks* that result with the five resources, in *The task type: Fixed work* the project with all assignments and in *Leveling* the project before leveling.',
     ],
     outro: [
       '## What you have learned',
-      '- **A resource has a capacity and an assignment puts it on a task.** Per working day the app sets the demand against *Max units*. The bricklayer, with capacity 1, was asked for 2 on 5 days: that is overallocation.',
-      '- **The histogram counts hours.** The crane stood at 0.625 and 0.75 units on 28 June and 6 July: 5 and 6 of the 8 working hours of that day.',
-      '- **The work rule decides what moves when you change the units.** With Fixed work the plastering with two plasterers took 2 working days instead of 4 and the handover came two working days earlier, Monday 30 August. With the default rule the work would have doubled.',
+      '- **A resource has a capacity and an assignment puts it on a task.** Per working day the app sets the demand against *Max units*. The bricklayer, with capacity 1, was asked for more than 1 on 6 days, for 2 on four of them: that is overallocation.',
+      '- **The histogram counts per day the hours that fall on that day.** The slabs of 5 hours put the crane at 0.25 units on Friday 25 June and 0.375 on Monday 28 June: 2 and 3 of the 8 working hours of that day.',
+      '- **The task type decides what moves when you change the units.** With Fixed work the plastering with two plasterers took 2 working days instead of 4 and the handover came two working days earlier, Monday 30 August. With the default task type the work would have doubled.',
       '- **Relationships know no capacity.** According to the relationships the inner and outer cavity leaf could run at the same time, but not with one bricklayer. You only see that with resources.',
-      '- **Leveling makes tasks start later, nothing more, and uses float to do it.** The outer cavity leaf waited 5 working days and the handover stayed on 30 August, but the task is now critical: if it runs late, the handover moves.',
-      'Want to compare your result? [Open the end result of this tutorial](project://projects/en/na-tut-5.ifc). The rules behind this tutorial are in [Work rules: duration, units and work](docs://uitleg-werkregels) and [Resource leveling](docs://uitleg-nivelleren). How to do it in your own project is in [Managing resources](docs://howto-resources-beheren), [Assigning resources with a curve](docs://howto-resource-toewijzen) and [Choosing a work rule](docs://howto-werkregel-kiezen). The fields of the resource panel are in [Resource panel](docs://ref-resourcepaneel). Step 3 of [Resolving overallocation](docs://howto-overbezetting-oplossen) describes the leveling dialog.',
+      '- **Leveling makes tasks start later, nothing more, and uses float to do it.** The outer cavity leaf waited 5 working days and the handover stayed on 30 August, but only 0.63 days (5 hours) of float are left, also for everything before it: if one of those tasks runs more than 5 hours late, the handover moves.',
+      'Want to compare your result? [Open the end result of this tutorial](project://projects/en/na-tut-5.ifc). How to do it in your own project is in [Managing resources](docs://howto-resources-beheren), [Assigning resources with a curve](docs://howto-resource-toewijzen), [Choosing a task type](docs://howto-werkregel-kiezen) and [Resolving overallocation](docs://howto-overbezetting-oplossen); step 3 there describes the leveling dialog. The fields of the resource panel are in [Resource panel](docs://ref-resourcepaneel).',
     ],
     steps: {
       startpunt: {
         title: 'The starting point',
         task: [
-          'Make sure the project *House extension* is open with the three tasks in hours from tutorial 4: Pour foundation (6h), Lay hollow-core floor (5h) and Place roof elements (6h). If not, [open the result of tutorial 4](project://projects/en/na-tut-4.ifc). If the app says *This file contains hour-based planning.*, click **Enable hour planning**. Look at the status bar.',
+          'Make sure the project *House extension* is open with the three tasks in hours from tutorial 4: Pour foundation (6h), Lay hollow-core floor (5h) and Place roof elements (6h). If not, [open the result of tutorial 4](project://projects/en/na-tut-4.ifc). Look at the status bar.',
         ],
         explain: [
           'The status bar says *End: 01-09-2027* and *Critical path: 8 tasks, 48 work days*, and there is no message about resources.',
@@ -1979,15 +1979,15 @@ const TEXT_5 = {
         ],
       },
       werkregel: {
-        title: 'The work rule: Fixed work',
+        title: 'The task type: Fixed work',
         task: [
-          'First make the work rule visible: click *Settings › App settings* (Project group), choose **Scheduling** on the left and tick **Use task types**. Close the window with **Close**. The app calls a work rule a *task type*.',
-          'The plastering is going to be done with two plasterers. Select **Plastering** (4.2) in the task list. In *Properties*, choose the rule **Fixed work** at **Task type**.',
-          '**Show me** opens, as a new tab, the project in which the plastering is already on Fixed work and the second plasterer from the next step is already in place, calculated. The guide cannot set a work rule itself. The Use task types tick box is a setting of the app: you turn that on yourself.',
+          'First make the task types visible: click *Settings › App settings* (Project group), choose **Scheduling** on the left and tick **Use task types**. Close the window with **Close**.',
+          'The plastering is going to be done with two plasterers. Select **Plastering** (4.2) in the task list. In *Properties*, choose the task type **Fixed work** at **Task type**.',
+          '**Show me** opens, as a new tab, the project in which the plastering is already on Fixed work and the second plasterer from the next step is already in place, calculated. The guide cannot set a task type itself. The Use task types tick box is a setting of the app: you turn that on yourself.',
         ],
         explain: [
           'The Task type field is now on Fixed work, and Plastering now takes 32h instead of 4d. The plastering has not become longer or shorter: Fixed work counts in hours and fixes the work, so that there is something to protect: 4 days × 1 plasterer × 8 hours is 32 hours. It is shown under **Assignments**, in the **Work (h)** column. Because the duration is now in hours, the status bar says *Out of date — recalculate (F5)*.',
-          'The work rule decides what the app adjusts when you change the duration, the units or the work. With **Fixed work** the work stays put and the duration follows the units; the circled i next to the field says so too. More: [Choosing a task type](docs://uitleg-werkregels).',
+          'The task type decides what the app adjusts when you change the duration, the units or the work. With **Fixed work** the work stays put and the duration follows the units; the circled i next to the field says so too. More: [Choosing a task type](docs://howto-werkregel-kiezen).',
         ],
       },
       'tweede-stukadoor': {
@@ -1998,7 +1998,7 @@ const TEXT_5 = {
         ],
         explain: [
           'Plastering now takes 16h instead of 32h: 2 working days of 8 hours instead of 4. The status bar still says *Out of date — recalculate (F5)*. The work stayed the same: **Work (h)** still shows 32 hours, and with two plasterers per day that is 16 hours, 2 working days.',
-          'Under the default rule *Fixed duration and units* the plastering would have kept taking 4 working days and the work would have doubled to 64 hours: you would pay two plasterers for the same work. Under Fixed work the duration follows the units.',
+          'Under the default task type *Fixed duration and units* the plastering would have kept taking 4 working days and the work would have doubled to 64 hours: you would pay two plasterers for the same work. Under Fixed work the duration follows the units.',
         ],
       },
       berekenen: {
@@ -2017,8 +2017,8 @@ const TEXT_5 = {
           'Click *Resources › Histogram › Histogram*. The histogram opens below the Gantt, with a list of the resources on the left. If a task is still selected (Plastering from the previous steps), first press Esc: with a task selected, the histogram only shows the resources of that task. Then click **Mobile crane** in the list. If this panel covers the list, choose the crane with *Resources › Histogram › Next*.',
         ],
         explain: [
-          'The histogram shows per working day how much of the resource is asked, under the same timeline as the Gantt. For the Mobile crane there are two narrow bars: on Monday 28 June (the slabs) and on Tuesday 6 July (the roof elements). They do not reach the top of the scale (*1 units*): the bars are 5/8 and 6/8 of a unit high, 0.625 and 0.75.',
-          'That is because of the hours. Crane work of 5 hours is 5 of the 8 working hours of that day and so counts for 0.625, 6 hours for 0.75. An hour task counts in proportion to its hours, even when it is shorter than a day.',
+          'The histogram shows per working day how much of the resource is asked, under the same timeline as the Gantt. For the Mobile crane there are four narrow bars, two per task: Friday 25 June and Monday 28 June (the slabs), Monday 5 July and Tuesday 6 July (the roof elements). None of them reaches the top of the scale (*1 units*): they are 0.25, 0.375, 0.625 and 0.125 of a unit high, that is 2, 3, 5 and 1 of the 8 working hours of that day.',
+          'That is because of the hours. An hour task counts per day with the hours that fall on that day. The hollow-core floor (5 hours) starts on Friday at 14:00, when the foundation brickwork is finished: 2 hours on Friday afternoon and 3 hours on Monday morning. The roof elements (6 hours) start on Monday 5 July at 10:00, when the inner cavity leaf is finished: 5 hours that day and 1 hour on Tuesday.',
         ],
       },
       overbezetting: {
@@ -2027,8 +2027,8 @@ const TEXT_5 = {
           'On the ribbon, look at *Resources › Overallocation*: it says *1 resource* in red. Click the message *⚠ 1 resource(s) overallocated* at the bottom of the status bar. The *Warnings* panel opens on the right. Click the line of the **Bricklayer**.',
         ],
         explain: [
-          'The panel says for the Bricklayer *Overallocated on 5 day(s) (29-06-2027 – 05-07-2027)*. The app puts the histogram on the Bricklayer and selects the bricklayer\'s tasks. On those five days the bars stick out in red above the capacity line: the schedule asks 2 units of a bricklayer who has 1.',
-          'The cause is in the relationships from tutorial 2. The inner and the outer cavity leaf both hang on Lay hollow-core floor, so they both start on Tuesday 29 June, and both are on the same bricklayer. A relationship only fixes an order and does not know how many people there are. You only see that with resources.',
+          'The panel says for the Bricklayer *Overallocated on 6 day(s) (28-06-2027 – 05-07-2027)*. The app puts the histogram on the Bricklayer and selects the bricklayer\'s tasks. On those six days the bars stick out in red above the capacity line. From Tuesday 29 June up to and including Friday 2 July the schedule asks 2 units of a bricklayer who has 1; on Monday 28 June and Monday 5 July 1.25 and 1.375, because the walls do not run all day there.',
+          'The cause is in the relationships from tutorial 2. The inner and the outer cavity leaf both hang on Lay hollow-core floor, so they both start on Monday 28 June at 10:00, and both are on the same bricklayer. A relationship only fixes an order and does not know how many people there are. You only see that with resources.',
         ],
       },
       nivelleren: {
@@ -2037,12 +2037,12 @@ const TEXT_5 = {
           'Click *Resources › Leveling › Level…*. The window *Level resources* opens. Leave the box *Level only within slack (smoothing) — project end date stays fixed* unticked. Under **Resources** are the resources that get leveled; the concrete is not one of them, because a material is not leveled. Click **Calculate**, read the proposal and click **Apply**.',
         ],
         explain: [
-          'The proposal says *Project end date: unchanged (30-08-2027)* and shows one line: **Build outer cavity leaf**, old start 29-06-2027, new start 06-07-2027, *5 d*. After Apply, *Resources › Overallocation* says *None* and the warning has gone from the status bar. The outer cavity leaf now runs from Tuesday 6 July up to and including Tuesday 13 July.',
-          'Why the outer and not the inner cavity leaf? They have the same priority, and the app places the task with the least float first: the inner leaf (3 working days of float) stays and the outer leaf (5) gives way. It gives way until the first day the bricklayer is free, 5 working days later: the leveling delay.',
-          'And why does the handover not move? The outer cavity leaf had 5 working days of float, because since tutorial 3 the window frames only arrive on 14 July. Leveling uses up that float. The outer leaf now has 0 and is critical: the status bar says *Critical path: 17 tasks, 46 work days*, against 8 tasks before. If the outer leaf runs late now, the handover moves. More: [Resource leveling](docs://uitleg-nivelleren).',
+          'The proposal says *Project end date: unchanged (30-08-2027)* and shows one line: **Build outer cavity leaf**, old start 28-06-2027 10:00, new start 05-07-2027 10:00, *5 d*. After Apply, *Resources › Overallocation* says *None* and the warning has gone from the status bar. The outer cavity leaf now runs from Monday 5 July 10:00 to Tuesday 13 July 10:00.',
+          'Why the outer and not the inner cavity leaf? They have the same priority, and the app places the task with the least float first: the inner leaf (3.88 days of float) stays and the outer leaf (5.63) gives way. It gives way until the moment the bricklayer is free, Monday 5 July at 10:00, when the inner leaf is finished: 5 working days later. That is the leveling delay.',
+          'And why does the handover not move? The outer cavity leaf had 5.63 days of float, because since tutorial 3 the window frames only arrive on 14 July. Leveling uses 5 working days of it. 0.63 days are left, 5 hours: the outer leaf is not critical and the status bar still says *Critical path: 8 tasks, 46 work days*. But those 5 hours now also apply to everything before it, from Start of construction up to and including the hollow-core floor: those tasks had 3.88 days of float and now hang on the window frames through the outer leaf. If one of those tasks runs more than 5 hours late, the handover moves. More: [Resolving overallocation](docs://howto-overbezetting-oplossen).',
         ],
         panelOnly: [
-          'Want to compare your result? [Open the end result of this tutorial](project://projects/en/na-tut-5.ifc). You can read more about the rules in [Work rules: duration, units and work](docs://uitleg-werkregels) and [Resource leveling](docs://uitleg-nivelleren). How to do it in your own project is in [Managing resources](docs://howto-resources-beheren), [Assigning resources with a curve](docs://howto-resource-toewijzen) and [Choosing a work rule](docs://howto-werkregel-kiezen). The fields of the resource panel are in [Resource panel](docs://ref-resourcepaneel). Step 3 of [Resolving overallocation](docs://howto-overbezetting-oplossen) describes the leveling dialog.',
+          'Want to compare your result? [Open the end result of this tutorial](project://projects/en/na-tut-5.ifc). How to do it in your own project is in [Managing resources](docs://howto-resources-beheren), [Assigning resources with a curve](docs://howto-resource-toewijzen), [Choosing a task type](docs://howto-werkregel-kiezen) and [Resolving overallocation](docs://howto-overbezetting-oplossen); step 3 there describes the leveling dialog. The fields of the resource panel are in [Resource panel](docs://ref-resourcepaneel).',
         ],
       },
     },
@@ -3184,16 +3184,16 @@ const STEP_IMAGES = {
       en: 'In Properties the Task type field is on Fixed work.',
     } }],
     histogram: [{ file: 'tut-5-histogram-kraan', at: 'explain', alt: {
-      nl: 'Het histogram met links de resourcelijst en Mobiele kraan gekozen: twee smalle balken die niet tot de bovenkant van de schaal (1 eenheden) reiken.',
-      en: 'The histogram with the resource list on the left and Mobile crane selected: two narrow bars that do not reach the top of the scale (1 units).',
+      nl: 'Het histogram met links de resourcelijst en Mobiele kraan gekozen: vier smalle balken die niet tot de bovenkant van de schaal (1 eenheden) reiken.',
+      en: 'The histogram with the resource list on the left and Mobile crane selected: four narrow bars that do not reach the top of the scale (1 units).',
     } }],
     overbezetting: [{ file: 'tut-5-overbezetting', at: 'explain', alt: {
-      nl: 'De Gantt met de vier taken van de metselaar geselecteerd, en eronder het histogram van de Metselaar: op vijf dagen steken de balken rood boven de capaciteit uit.',
-      en: 'The Gantt with the four tasks of the bricklayer selected, and below it the histogram of the Bricklayer: on five days the bars stick out in red above the capacity.',
+      nl: 'De Gantt met de vier taken van de metselaar geselecteerd, en eronder het histogram van de Metselaar: op zes dagen steken de balken rood boven de capaciteit uit.',
+      en: 'The Gantt with the four tasks of the bricklayer selected, and below it the histogram of the Bricklayer: on six days the bars stick out in red above the capacity.',
     } }],
     nivelleren: [{ file: 'tut-5-nivelleren', at: 'explain', alt: {
-      nl: 'Het venster Resources nivelleren na Berekenen: Projecteinddatum: ongewijzigd (30-08-2027) en één regel, Buitenspouwblad metselen, oude start 29-06-2027, nieuwe start 06-07-2027, 5 d.',
-      en: 'The Level resources window after Calculate: Project end date: unchanged (30-08-2027) and one line, Build outer cavity leaf, old start 29-06-2027, new start 06-07-2027, 5 d.',
+      nl: 'Het venster Resources nivelleren na Berekenen: Projecteinddatum: ongewijzigd (30-08-2027) en één regel, Buitenspouwblad metselen, oude start 28-06-2027 10:00, nieuwe start 05-07-2027 10:00, 5 d.',
+      en: 'The Level resources window after Calculate: Project end date: unchanged (30-08-2027) and one line, Build outer cavity leaf, old start 28-06-2027 10:00, new start 05-07-2027 10:00, 5 d.',
     } }],
   },
   [TUTORIAL_6_ID]: {
