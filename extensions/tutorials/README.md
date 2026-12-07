@@ -10,7 +10,7 @@ Interactieve tutorials voor **Open Planner Studio** (extensie-API 1.4, permissie
    en een deadline.
 4. *Plannen in uren* (`tut-4-uren`): urenplanning aanzetten, de betonstort en twee kraaninzetten in uren,
    en zien hoe de app dagen en uren door elkaar rekent.
-5. *Resources en nivelleren* (`tut-5-resources`): vijf resources aanmaken en toewijzen, de werkregel van
+5. *Resources en nivelleren* (`tut-5-resources`): vijf resources aanmaken en toewijzen, het taaktype van
    het stucwerk, het histogram, overbezetting en nivelleren.
 6. *Voortgang en afwijking* (`tut-6-uitvoering`): baseline opslaan, statusdatum zetten, voortgang in de
    tabel invullen, rekenen en de afwijking lezen (Gantt en tabelkolom).
@@ -22,7 +22,7 @@ Interactieve tutorials voor **Open Planner Studio** (extensie-API 1.4, permissie
 - **Help › Tutorials**: de leesversie (nl + en) via `api.help.registerArticles`, met
   `project://`-links naar het startproject en het eindresultaat, en `docs://`-links naar de uitleg
   (`uitleg-relaties`, `uitleg-kritiek-pad`, `uitleg-kalenders`, `uitleg-constraints`,
-  `uitleg-dagen-en-uren`, `uitleg-werkregels`, `uitleg-nivelleren`).
+  `uitleg-dagen-en-uren`, `howto-werkregel-kiezen`, `howto-overbezetting-oplossen`).
 - **Start › Tutorials › Tutorial 1 t/m 7**: start het begeleidingspaneel (`api.help.startGuide`).
   Een Help-artikel kan zelf geen begeleiding starten; daarom een lintknop per tutorial.
 - Per stap een controle op de documenttoestand, een anker naar de juiste knop, **Toon mij**
@@ -65,7 +65,7 @@ stap; **Toon mij** op die stap opent hem als het project niet klopt):
 tutorial 1 stap *De fasen* (`start-tut-1`), tutorial 2 stap *De eerste relatie* (`na-tut-1`), tutorial 3
 stap *De bouwvak in de kalender* (`na-tut-2`) en stap *Een constraint* (`tussen-tut-3-bouwvak`),
 tutorial 4 stap *De betonstort: 6 uur* (`na-tut-3`) en tutorial 5 stap *Vijf resources aanmaken*
-(`na-tut-4`), *De metselaar op vier taken* (`tussen-tut-5-resources`), *De werkregel: Vast werk*
+(`na-tut-4`), *De metselaar op vier taken* (`tussen-tut-5-resources`), *Het taaktype: Vast werk*
 (`tussen-tut-5-toegewezen`) en *Nivelleren* (`tussen-tut-5-werkregel`), en tutorial 6 stap *Een baseline
 opslaan* (`na-tut-5`), *De statusdatum* (`tussen-tut-6-baseline`), *De voorbereiding is klaar*
 (`tussen-tut-6-statusdatum`), *Het ontgraven liep uit* (`tussen-tut-6-voorbereiding`), *De wapening, de keuring
@@ -102,7 +102,7 @@ werkregels of nivellering. Gevolgen:
   | 3 *De metselaar op vier taken* | `tussen-tut-5-toegewezen` (alle twaalf) | `tussen-tut-5-resources` |
   | 4 *De timmerploeg en de kraan* | `tussen-tut-5-toegewezen` (alle twaalf) | – |
   | 5 *De stukadoor en het beton* | `tussen-tut-5-toegewezen` | – |
-  | 6 *De werkregel: Vast werk* | `tussen-tut-5-werkregel` (ook stap 7 en 8) | `tussen-tut-5-toegewezen` |
+  | 6 *Het taaktype: Vast werk* | `tussen-tut-5-werkregel` (ook stap 7 en 8) | `tussen-tut-5-toegewezen` |
   | 7 *Een tweede stukadoor* | `tussen-tut-5-werkregel` (ook stap 8) | – |
   | 8 *Rekenen* | `tussen-tut-5-werkregel`, nivellering eruit, herberekenen | – |
   | 9 *Het histogram* | idem | – |
@@ -250,16 +250,22 @@ motor ze, dan wordt `tests/planning/check-tutorial-project.ts` in de app rood; p
   gelijk aan `na-tut-4`: oplevering wo 1 sep, *8 taken, 48 werkdagen*.
 - **`tussen-tut-5-toegewezen`**: + de twaalf toewijzingen (beton 8 m³/dag op de stort), berekend. Oplevering
   nog wo 1 sep, *8 taken, 48 werkdagen*; Stucwerk 4 werkdagen (vr 23 – wo 28 jul) met 1 stukadoor; de
-  metselaar al 5 dagen overbezet (29 jun – 5 jul).
-- **`tussen-tut-5-werkregel`**: + Stucwerk op Vast werk met twee stukadoors, berekend: Stucwerk vr 23 – ma 26
-  jul (2 werkdagen), oplevering ma 30 aug, *8 taken, 46 werkdagen*, de metselaar 5 dagen overbezet (29 jun –
-  5 jul). Dit is de stand vóór het nivelleren.
+  metselaar al 6 dagen overbezet (ma 28 jun – ma 5 jul), omdat binnen- en buitenspouwblad allebei ma 28 jun
+  10:00 beginnen, direct na de kanaalplaatvloer (vr 25 jun 14:00 – ma 28 jun 10:00).
+- **`tussen-tut-5-werkregel`**: + Stucwerk op Vast werk met twee stukadoors, berekend: Stucwerk 16u, vr 23 – ma
+  26 jul (2 werkdagen), oplevering ma 30 aug, *8 taken, 46 werkdagen*, de metselaar 6 dagen overbezet (28 jun
+  – 5 jul). Dit is de stand vóór het nivelleren.
 - **`na-tut-5`**: `na-tut-4` + vijf resources, twaalf toewijzingen, Stucwerk op Vast werk met twee
-  stukadoors (4 → 2 werkdagen, vr 23 – ma 26 jul) en genivelleerd. Vóór het nivelleren: oplevering ma 30
-  aug, *8 taken, 46 werkdagen*, de metselaar 5 dagen overbezet (29 jun – 5 jul); in het histogram staat de
-  kraan op 28 jun en 6 jul voor 0,625 en 0,75 eenheid (5 en 6 van de 8 uur) en het beton op 18 jun voor 6
-  m³. Na het nivelleren: buitenspouwblad nivelleervertraging 5 (di 6 – di 13 jul), niemand overbezet,
-  oplevering ma 30 aug, *17 taken, 46 werkdagen*.
+  stukadoors (32u → 16u, 4 → 2 werkdagen, vr 23 – ma 26 jul) en genivelleerd. Vóór het nivelleren: oplevering
+  ma 30 aug, *8 taken, 46 werkdagen*, de metselaar 6 dagen overbezet (28 jun – 5 jul: 2 eenheden op 29 jun –
+  2 jul, 1,25 op 28 jun en 1,375 op 5 jul); binnenspouwblad ma 28 jun 10:00 – ma 5 jul 10:00 met 3,88 dagen
+  speling, buitenspouwblad ma 28 jun 10:00 – di 6 jul 10:00 met 5,63. In het histogram staat de kraan op 25
+  jun, 28 jun, 5 jul en 6 jul voor 0,25, 0,375, 0,625 en 0,125 eenheid (2, 3, 5 en 1 van de 8 uur:
+  kanaalplaatvloer vr 25 jun 14:00 – ma 28 jun 10:00, dakelementen ma 5 jul 10:00 – di 6 jul 08:00) en het
+  beton op 18 jun voor 6 m³. Nivelleren stelt voor: buitenspouwblad 28-06-2027 10:00 → 05-07-2027 10:00, *5 d*,
+  projecteinde ongewijzigd. Na het nivelleren: buitenspouwblad ma 5 jul 10:00 – di 13 jul 10:00
+  (nivelleervertraging 5), speling 0,63 dag (5 uur) voor het buitenspouwblad en voor Start bouw t/m de
+  kanaalplaatvloer (was 3,88), niemand overbezet, oplevering ma 30 aug, *8 taken, 46 werkdagen*.
 - **`tussen-tut-6-*`** (vóór Bereken vastgelegd; in het bestand nog de planning van `na-tut-5`, einde 30 aug):
   `-baseline` = `na-tut-5` + baseline *Basisplanning* (`Baseline` in de en-variant), `-statusdatum` + statusdatum
   28 jun, `-voorbereiding`, `-ontgraven`, `-fundering` en `-metselwerk` + de voortgang tot en met die stap
@@ -378,11 +384,12 @@ bestand en 48 MiB samen.
 
 ### Versie en bestaande installaties
 
-De bron levert patchversie **1.2.3**. 1.2.2 liet tutorial 5, stap *De werkregel: Vast werk*, de app-instelling
-*Taaktypes gebruiken* en het veld *Taaktype* volgen (issue OpenAEC-Foundation/open-planner-studio#1616); 1.2.3 zet
-stap *Een tweede stukadoor* daarop gelijk (16u in plaats van 32u). De bestaande `tutorials-1.2.0.zip`, `tutorials-1.2.1.zip`
-en `tutorials-1.2.2.zip` blijven intact; de nieuwe URL wordt
-`https://raw.githubusercontent.com/OpenAEC-Foundation/open-planner-studio-extensions/main/extensions/tutorials/tutorials-1.2.3.zip`.
+De bron levert patchversie **1.2.4**. 1.2.2 liet tutorial 5, stap *Het taaktype: Vast werk*, de app-instelling
+*Taaktypes gebruiken* en het veld *Taaktype* volgen (issue OpenAEC-Foundation/open-planner-studio#1616); 1.2.3 zette
+stap *Een tweede stukadoor* daarop gelijk (16u in plaats van 32u); 1.2.4 zet de rest van tutorial 5 gelijk met de
+app (histogram, overbezetting, nivelleren, intro en slot, de term *taaktype* en de gidslinks). De bestaande ZIP's
+1.2.0 tot en met 1.2.3 blijven intact; de nieuwe URL wordt
+`https://raw.githubusercontent.com/OpenAEC-Foundation/open-planner-studio-extensions/main/extensions/tutorials/tutorials-1.2.4.zip`.
 Dat geeft de nieuwe bytes een eigen versie en download-URL. De catalogus en het ZIP-manifest moeten
 exact hetzelfde id en versienummer hebben: de app weigert een verschil. `minAppVersion` blijft `2026.10.0`.
 
@@ -390,10 +397,6 @@ Een versie-bump werkt bestaande installaties niet automatisch bij: de app markee
 als geïnstalleerd op basis van het id. Een gebruiker kan de nieuwe ZIP lokaal installeren (vervangt
 hetzelfde id na toestemming), of de oude extensie verwijderen en opnieuw via de catalogus installeren.
 De catalogus heeft een app-cache van 30 minuten. Dit PR verandert die app-routes niet.
-
-PR #6 bevat andere tutorialcorrecties en wijzigt nog pakket 1.2.0. Hij wordt hier niet meegenomen.
-Als die wijziging later wordt geïntegreerd, moeten de broncorrecties van 1.2.1 tot en met 1.2.3 behouden blijven
-en moet CI opnieuw uit de uiteindelijke gezamenlijke bron pakken; een eerdere ZIP is dan niet voldoende.
 
 ### Workflow en artefact
 
