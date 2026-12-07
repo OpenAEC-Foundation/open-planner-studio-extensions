@@ -60,11 +60,11 @@ worden daar gedemonstreerd.
 `.github/workflows/tutorials-package.yml` draait op PR’s naar `main` en pushes op `main`, met alleen
 `contents: read`, gepinde actions en zonder opgeslagen git-credentials. Geen dispatch, writeback of publicatiestap.
 De workflow checkt de echte PR-head, controleert JS-syntax met Node 22 en draait de gerichte Python-contracttests.
-`scripts/tutorial_package.py build` pakt exact de 78 paden uit `scripts/tutorial-package-files.txt`, controleert
+`scripts/tutorial_package.py build` pakt exact de 76 paden uit `scripts/tutorial-package-files.txt`, controleert
 alle bron-/assetbytes; de workflow uploadt ZIP, digest, bronbewijs en catalogusvoorstel als CI-artefact.
 Deze commando’s uitsluitend in CI uitvoeren, nooit op deze server.
 
-De laatste stap `verify` is de **leveringspoort**: gecommitteerde ZIP, bronmanifest, alle 78 bronbestanden,
+De laatste stap `verify` is de **leveringspoort**: gecommitteerde ZIP, bronmanifest, alle 76 bronbestanden,
 versie/URL/hash in de catalogus en de reproduceerbare CI-ZIP moeten overeenkomen. Hij blijft bewust rood
 zolang het CI-artefact nog niet met bijpassende catalogusmetadata is gecommit. Niet overslaan,
 geen `continue-on-error` toevoegen en geen uitzondering voor een voorbereidings-PR maken.

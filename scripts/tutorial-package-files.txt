@@ -7,7 +7,6 @@ img/en/tut-3-bouwvak-constraint.webp
 img/en/tut-3-deadline-overschreden.webp
 img/en/tut-3-feestdagen-genereren.webp
 img/en/tut-4-kloktijden.webp
-img/en/tut-4-urenplanning.webp
 img/en/tut-5-histogram-kraan.webp
 img/en/tut-5-nivelleren.webp
 img/en/tut-5-overbezetting.webp
@@ -27,7 +26,6 @@ img/nl/tut-3-bouwvak-constraint.webp
 img/nl/tut-3-deadline-overschreden.webp
 img/nl/tut-3-feestdagen-genereren.webp
 img/nl/tut-4-kloktijden.webp
-img/nl/tut-4-urenplanning.webp
 img/nl/tut-5-histogram-kraan.webp
 img/nl/tut-5-nivelleren.webp
 img/nl/tut-5-overbezetting.webp
