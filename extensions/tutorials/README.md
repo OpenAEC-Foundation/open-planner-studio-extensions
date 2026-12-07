@@ -326,7 +326,7 @@ Welke beelden, en waar (`STEP_IMAGES` in `main.js`, met alt-tekst in nl en en):
 - `at: 'task'` onder de opdracht (het venster tijdens de stap), `at: 'explain'` in *Wat je nu ziet, en
   waarom*, na de eerste alinea (die zegt wat je ziet);
 - in het artikel staan ze allemaal; in het paneel alleen `panel: true`: de twee kleine uitsneden uit de
-  rechterrail (Waarschuwingen in tutorial 3, Werkregel in tutorial 5), ±300 px breed en dus leesbaar in het
+  rechterrail (Waarschuwingen in tutorial 3, Taaktype in tutorial 5), ±300 px breed en dus leesbaar in het
   paneel, en precies waar het paneel overheen kan liggen. De grote beelden zouden in het paneel (296 px)
   onleesbaar klein worden.
 
@@ -378,8 +378,10 @@ bestand en 48 MiB samen.
 
 ### Versie en bestaande installaties
 
-De bron bereidt patchversie **1.2.1** voor. De bestaande `tutorials-1.2.0.zip` blijft intact; de nieuwe
-URL wordt `https://raw.githubusercontent.com/OpenAEC-Foundation/open-planner-studio-extensions/main/extensions/tutorials/tutorials-1.2.1.zip`.
+De bron levert patchversie **1.2.2** (tutorial 5, stap *De werkregel: Vast werk*, volgt de app-instelling
+*Taaktypes gebruiken* en het veld *Taaktype*; issue OpenAEC-Foundation/open-planner-studio#1616). De bestaande
+`tutorials-1.2.0.zip` en `tutorials-1.2.1.zip` blijven intact; de nieuwe URL wordt
+`https://raw.githubusercontent.com/OpenAEC-Foundation/open-planner-studio-extensions/main/extensions/tutorials/tutorials-1.2.2.zip`.
 Dat geeft de nieuwe bytes een eigen versie en download-URL. De catalogus en het ZIP-manifest moeten
 exact hetzelfde id en versienummer hebben: de app weigert een verschil. `minAppVersion` blijft `2026.10.0`.
 
@@ -389,7 +391,7 @@ hetzelfde id na toestemming), of de oude extensie verwijderen en opnieuw via de 
 De catalogus heeft een app-cache van 30 minuten. Dit PR verandert die app-routes niet.
 
 PR #6 bevat andere tutorialcorrecties en wijzigt nog pakket 1.2.0. Hij wordt hier niet meegenomen.
-Als die wijziging later wordt geïntegreerd, moeten beide broncorrecties en versie 1.2.1 behouden blijven
+Als die wijziging later wordt geïntegreerd, moeten de broncorrecties van 1.2.1 en 1.2.2 behouden blijven
 en moet CI opnieuw uit de uiteindelijke gezamenlijke bron pakken; een eerdere ZIP is dan niet voldoende.
 
 ### Workflow en artefact
@@ -412,7 +414,7 @@ Er is geen dispatch, tag/release, automatische writeback of publicatiestap.
 
 Tijdens de voorbereidingscommit zijn het nieuwe CI-artefact en de latere leveringscommit twee aparte
 stappen: de bestaande ZIP/catalogus leveren nog 1.2.0. De laatste CI-stap blijft daarom rood tot de
-juiste 1.2.1-ZIP en catalogusmetadata zijn gecommit. Een beschikbare ZIP betekent nog geen groene leveringspoort.
+juiste ZIP van de nieuwe versie en catalogusmetadata zijn gecommit. Een beschikbare ZIP betekent nog geen groene leveringspoort.
 
 ### Reproduceerbaarheid en afronden
 
@@ -426,10 +428,10 @@ ZIP reproduceert. Wijzigt een van de 78 bronbestanden, dan moet een nieuw CI-art
 De reviewer/ouder rondt het concrete pakket als volgt af:
 
 1. Download het artefact van de bedoelde head en run met `gh run download <run-id> --repo
-   OpenAEC-Foundation/open-planner-studio-extensions --name tutorials-1.2.1-<headsha>-<poging> --dir <artefactmap>`.
+   OpenAEC-Foundation/open-planner-studio-extensions --name tutorials-<versie>-<headsha>-<poging> --dir <artefactmap>`.
    Controleer de head in `package-inputs.json`, de ZIP-digest en de 78 bron-/assetbytes. De `.sha256`
    hoort bij de binnenste tutorials-ZIP; de Actions-artefactdigest hoort bij de transportcontainer.
-2. Kopieer de ongewijzigde CI-ZIP naar `extensions/tutorials/tutorials-1.2.1.zip` en voeg die met
+2. Kopieer de ongewijzigde CI-ZIP naar `extensions/tutorials/tutorials-<versie>.zip` en voeg die met
    `git add -f` toe. Neem de tutorials-entry uit `catalog-entry.json` over en zet `lastUpdated` op de
    werkelijke leveringsdatum. Andere catalogusentries en het oude pakket blijven gelijk.
 3. Commit en push volgens de gewone reviewafspraken (agents: hooks uit). Die push bouwt opnieuw uit
