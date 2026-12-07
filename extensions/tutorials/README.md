@@ -8,8 +8,7 @@ Interactieve tutorials voor **Open Planner Studio** (extensie-API 1.4, permissie
    pad en speling lezen.
 3. *De kalender en datumafspraken* (`tut-3-kalender`): de bouwvak in de projectkalender, een constraint
    en een deadline.
-4. *Plannen in uren* (`tut-4-uren`): urenplanning aanzetten, de betonstort en twee kraaninzetten in uren,
-   en zien hoe de app dagen en uren door elkaar rekent.
+4. *Plannen in uren* (`tut-4-uren`): de betonstort en twee kraaninzetten in uren, en zien hoe de app dagen en uren door elkaar rekent.
 5. *Resources en nivelleren* (`tut-5-resources`): vijf resources aanmaken en toewijzen, het taaktype van
    het stucwerk, het histogram, overbezetting en nivelleren.
 6. *Voortgang en afwijking* (`tut-6-uitvoering`): baseline opslaan, statusdatum zetten, voortgang in de
@@ -20,9 +19,11 @@ Interactieve tutorials voor **Open Planner Studio** (extensie-API 1.4, permissie
 ## Wat doet hij?
 
 - **Help › Tutorials**: de leesversie (nl + en) via `api.help.registerArticles`, met
-  `project://`-links naar het startproject en het eindresultaat, en `docs://`-links naar de uitleg
-  (`uitleg-relaties`, `uitleg-kritiek-pad`, `uitleg-kalenders`, `uitleg-constraints`,
-  `uitleg-dagen-en-uren`, `howto-werkregel-kiezen`, `howto-overbezetting-oplossen`).
+  `project://`-links naar het startproject en het eindresultaat, en `docs://`-links naar de handleiding
+  van de app (onder meer `howto-relaties-leggen`, `ref-tabelkolommen`, `ref-rekenopties-en-conventies`,
+  `howto-feestdagen-genereren`, `howto-constraint-deadline-zetten`, `howto-taak-in-uren-plannen`,
+  `howto-werkregel-kiezen`, `howto-overbezetting-oplossen`, `howto-voortgang-bijwerken`, `ref-rapporttypes`). Elk
+  id bestaat als artikel in `public/docs/manifest.json` van de app, niet als alias.
 - **Start › Tutorials › Tutorial 1 t/m 7**: start het begeleidingspaneel (`api.help.startGuide`).
   Een Help-artikel kan zelf geen begeleiding starten; daarom een lintknop per tutorial.
 - Per stap een controle op de documenttoestand, een anker naar de juiste knop, **Toon mij**
@@ -30,7 +31,7 @@ Interactieve tutorials voor **Open Planner Studio** (extensie-API 1.4, permissie
   **Opnieuw**.
 - Stappen die rekenen (Bereken, en de stappen van tutorial 3 en 4) herkennen een berekening van precies de
   huidige planning via `host:schedule-calculated` (permissie `events`); de vingerafdruk dekt taken
-  (duur in dagen of uren, constraint, deadline, werkregel, nivelleervertraging), toewijzingen (resource en
+  (duur in dagen of uren, constraint, deadline, taaktype, nivelleervertraging), toewijzingen (resource en
   inzet), relaties (soort, lag) en kalender (werkdagen, vrije dagen).
 - **Op verzoek van de app**: zegt de gebruiker na de eerste voltooide rondleiding "Ja" op de
   tutorialvraag, dan zendt de app `host:tutorial-requested` met
@@ -39,7 +40,7 @@ Interactieve tutorials voor **Open Planner Studio** (extensie-API 1.4, permissie
   lintknop — synchroon, want de app kijkt meteen daarna of er een begeleiding loopt. Een verzoek voor
   tutorial 2 t/m 7 werkt op dezelfde manier.
 
-- **Beelden**: twintig schermafbeeldingen per taal (`img/nl/`, `img/en/`), gegenereerd uit de echte app; zie
+- **Beelden**: negentien schermafbeeldingen per taal (`img/nl/`, `img/en/`), gegenereerd uit de echte app; zie
   *Beelden* hieronder.
 
 Leesversie en paneel komen uit dezelfde tekst in `main.js`. De extensielader kent één bestand
@@ -72,24 +73,14 @@ opslaan* (`na-tut-5`), *De statusdatum* (`tussen-tut-6-baseline`), *De voorberei
 en de stort* (`tussen-tut-6-ontgraven`) en *Het funderingsmetselwerk loopt* (`tussen-tut-6-fundering`).
 Tutorial 7 heeft geen Opnieuw: het verandert het project niet.
 
-## Wat de extensie-API niet kan (en wat dat voor tutorial 4 en 5 betekent)
+## Wat de extensie-API niet kan (en wat dat voor tutorial 5 betekent)
 
 `api.data` kan taken en relaties schrijven, maar geen kalender, instellingen, resources, toewijzingen,
 werkregels of nivellering. Gevolgen:
 
-- **Tutorial 4, stap *Urenplanning aanzetten*.** Urenplanning is een instelling van de app (niet van het
-  document) en de API kent geen instellingen. De controle leest de bewaarde instelling,
-  `localStorage['ops-enableHourPlanning']` (de `ops-<naam>`-sleutels uit `settingsRegistry.ts` van de app).
-  In de app nagelopen: standaard is hij uit en ontbreekt de sleutel; elke route die Urenplanning aanzet
-  (Instellingen, de melding *Urenplanning aanzetten*, het veld Duur) schrijft `true`, uitzetten `false`.
-  Een ontbrekende sleutel is dus "nooit veranderd" óf "door de app hernoemd". **Vangnet**: staat de sleutel
-  niet op `true` maar is sinds de vorige controle (of de start van tutorial 4) een ándere `ops-`-schakelaar
-  op `true` gesprongen, dan gooit de controle met uitleg; de app meldt dat en de stap valt terug op *Klaar, volgende*. Zonder zo'n
-  sprong blijft hij wachten, zodat de controle voor een gewone lezer betekenis houdt (in de app: openen van
-  Instellingen en het tabblad Planning schrijft geen `ops-`-sleutel). Stond de hernoemde schakelaar al
-  aan, dan springt hij pas bij uit- en weer aanzetten; de stap-tekst zegt dat ("Gaat het paneel dan niet
-  verder, zet het vinkje uit en weer aan"). Geblokkeerde opslag laat de controle ook gooien. Er is geen Toon mij. De latere stappen zetten de uren wel klaar (`updateTask` met
-  `durationUnit: 'hours'`).
+- **Tutorial 4** heeft dat probleem niet meer: een duur in uren is gewoon taakdata (`durationUnit: 'hours'`),
+  die Toon mij met `updateTask` klaarzet. De app-instelling *Urenplanning* bestaat sinds app-commit fe0af6e28
+  (23 oktober 2026) niet meer, en daarmee ook de stap die hem liet aanzetten.
 - **Tutorial 5.** Resources, toewijzingen en `workRule` zijn te lezen (`getResources`, `getAssignments`,
   `task.workRule`) en dus te controleren, maar niet te schrijven. **Toon mij** opent daarom per stap, als
   het geopende project de stap nog niet heeft, een stand van de generator waarin hij gedaan is (als nieuw
@@ -147,14 +138,14 @@ Gecontroleerd in de app-code (`src/extensions/extTypes.ts`, `extensionApi.ts`) e
   Rekenen (stap 8) komt alles op `na-tut-6` uit.
 - **Een urentaak heeft kloktijden.** De stort (`Fundering storten`, 6 u) heeft in `na-tut-6` een werkelijke
   start `2027-06-21T07:00` en een werkelijk einde `2027-06-21T14:00`; de lezer typt `21-06-2027 07:00` en
-  `21-06-2027 14:00` in de tabel. Alleen de datum geeft een andere uitkomst (vroege start 18-06T16:00,
-  speling 1 in plaats van 0,25): de controle eist de kloktijd.
+  `21-06-2027 14:00` in de tabel. Alleen de datum geeft 07:00 en 16:00, het begin en einde van de
+  werkdag (in de app nagelopen): een stort van 8 uur, en de controle eist 14:00 als einde.
 - **`scheduleSignature` dekt geen voortgang.** Zonder tweede vingerafdruk (`progressSignature`: statusdatum,
   percentage en werkelijke datums van de bladtaken) zou een berekening van vóór de invoer (bijvoorbeeld de
   laatste van tutorial 5) de stap *Rekenen* al groen maken. `progressCalculated` eist beide.
 - **De tabelkolommen, het gekozen rapport, het papier, de PDF en het exportvenster zijn niet te lezen** en
   laten niets achter in het document: *Klaar, volgende*. Overwogen en afgewezen: `localStorage['ops-reportSettings']`
-  lezen voor de rapportkeuze (zoals tutorial 4 de urenplanning leest). Een eerder bewaarde keuze zou de stap
+  lezen voor de rapportkeuze. Een eerder bewaarde keuze zou de stap
   dan meteen groen maken.
 
 Per stap (alle controles zijn in de doorloop op 1600×950 en 1366×768, nl en en, op het goede moment groen
@@ -230,21 +221,24 @@ motor ze, dan wordt `tests/planning/check-tutorial-project.ts` in de app rood; p
   werkdagen*; het binnenspouwblad, de dakelementen en de dakbedekking krijgen 1 werkdag speling.
 - **`tussen-tut-3-bouwvak`**: `na-tut-2` + bouwvak Midden (ma 2 t/m vr 20 aug 2027). Oplevering vr 27
   aug, *21 taken, 45 werkdagen* (de bouwvak telt niet als werkdag); Tegelwerk begint di 24 aug (was 3
-  aug), omdat de vijfde wachtdag van de dekvloer in de bouwvak valt. Met `5ed` op die lag begint het
+  aug), omdat de vijfde wachtdag van de dekvloer in de bouwvak valt. De kalender heeft de feestdagen
+  van de generator (*24 feestdagen, 2026–2028*). Met `5ed` op die lag begint het
   tegelwerk ma 23 aug.
 - **`na-tut-3`**: `tussen-tut-3-bouwvak` + SNET 14 jul op *Kozijnen plaatsen* (was vr 9 jul) +
   deadline vr 10 sep op de oplevering. Oplevering wo 1 sep, *8 taken, 48 werkdagen*; Start bouw t/m
   Dakbedekking 3 werkdagen speling, Buitenspouwblad 5. Deadline 10 sep: gehaald met 7 werkdagen marge.
   Wat-als deadline vr 27 aug: *1 deadline(s) overschreden*, *21 taken*, oplevering blijft 1 sep,
   totale speling −3 dagen.
-- **`na-tut-4`**: `na-tut-3` + urenplanning aan en drie taken in uren (gepind in
-  `check-tutorial-project.ts`). Fundering storten (6 u) vr 18 jun 07:00–14:00, Kanaalplaatvloer leggen (5 u)
-  ma 28 jun 07:00–12:00, Dakelementen plaatsen (6 u) di 6 jul 07:00–14:00 (werkdag 07:00–12:00 en
-  13:00–16:00, 8 netto-uren). Oplevering blijft wo 1 sep, *8 taken, 48 werkdagen*. Totale speling stort en
-  dakelementen 3,25 dagen, vloer 3,375 (de tabel toont 3,38d): de dagtaken eromheen hebben 3, het verschil
-  zijn de uren (2, 2 en 3) die een dagtaak niet gebruikt. Wat-als dakelementen 12 u: di 6 jul 07:00 t/m wo 7
-  jul 11:00, Dakbedekking do 8 – vr 9 jul (was wo 7 – do 8), speling dakelementen 2,5 dagen, binnenspouwblad
-  en dakbedekking 2 werkdagen; oplevering en *8 taken, 48 werkdagen* blijven.
+- **`na-tut-4`**: `na-tut-3` + drie taken in uren (gepind in `check-tutorial-project.ts`). Fundering storten (6 u)
+  vr 18 jun 07:00–14:00, Kanaalplaatvloer leggen (5 u) vr 25 jun 14:00 – ma 28 jun 10:00, Dakelementen plaatsen (6 u)
+  ma 5 jul 10:00 – di 6 jul 08:00 (werkdag 07:00–12:00 en 13:00–16:00, 8 netto-uren). Een dagtaak na een urentaak
+  begint op het eindmoment van die taak, ook midden op de dag: Funderingsmetselwerk wo 23 jun 14:00 – vr 25 jun 14:00
+  (na 3 dagen lag), Binnenspouwblad ma 28 jun 10:00 – ma 5 jul 10:00, Dakbedekking di 6 jul 08:00 – do 8 jul 08:00.
+  Oplevering blijft wo 1 sep, *8 taken, 48 werkdagen*. Totale speling van Start bouw t/m Dakbedekking 3,875 dagen (de
+  tabel toont 3,88d; na `na-tut-3` 3): de drie urentaken zijn samen 7 uur (2 + 3 + 2) korter dan hele dagen, 0,875 dag.
+  Buitenspouwblad 5,625 (5,63d). Wat-als dakelementen 12 u: ma 5 jul 10:00 t/m di 6 jul 15:00, Dakbedekking di 6 jul
+  15:00 – do 8 jul 15:00, speling dakelementen, binnenspouwblad en dakbedekking 3,125 dagen (3,13d); oplevering en
+  *8 taken, 48 werkdagen* blijven.
 - **`tussen-tut-5-resources`**: `na-tut-4` + de vijf resources (Timmerploeg Ploeg 1, Metselaar Arbeid 1,
   Mobiele kraan Materieel 1, Stukadoor Onderaannemer 2, Beton Materiaal 50 m³), geen toewijzingen. Planning
   gelijk aan `na-tut-4`: oplevering wo 1 sep, *8 taken, 48 werkdagen*.
@@ -270,30 +264,35 @@ motor ze, dan wordt `tests/planning/check-tutorial-project.ts` in de app rood; p
   `-baseline` = `na-tut-5` + baseline *Basisplanning* (`Baseline` in de en-variant), `-statusdatum` + statusdatum
   28 jun, `-voorbereiding`, `-ontgraven`, `-fundering` en `-metselwerk` + de voortgang tot en met die stap
   (dezelfde datums als `na-tut-6`). Zo geopend (de app rekent dan) geeft de statusbalk:
-  `-baseline` *Einde: 30-08-2027*, *17 taken, 46 werkdagen*; `-statusdatum` *Einde: 20-09-2027*, *23 taken, 46
+  `-baseline` *Einde: 30-08-2027*, *8 taken, 46 werkdagen*; `-statusdatum` *Einde: 20-09-2027 10:00*, *22 taken, 46
   werkdagen*, *1 deadline(s) overschreden* (alles op of na 28 jun, Start bouw 28 jun); `-voorbereiding` *Einde:
-  14-09-2027*, *15 taken, 57 werkdagen*, deadline overschreden, Voorbereiding 100 %; `-ontgraven` *Einde:
-  10-09-2027*, *12 taken, 55 werkdagen*, wapening op 28 jun, Fundering 23,8 %; `-fundering` *Einde: 01-09-2027*,
-  *10 taken, 48 werkdagen*, funderingsmetselwerk 28–29 jun, Fundering 69 %; `-metselwerk` gelijk aan `na-tut-6`.
-  Gepind in `check-tutorial-project.ts` van de app (nl en en).
-- **`na-tut-6`**: `na-tut-5` + baseline *Basisplanning* (`Baseline` in de en-variant; oplevering ma 30 aug),
+  14-09-2027 10:00*, *15 taken, 57 werkdagen*, deadline overschreden, Voorbereiding 100 %; `-ontgraven` *Einde:
+  10-09-2027 10:00*, *14 taken, 55 werkdagen*, geen deadline overschreden, wapening op 28 jun, Fundering 23,8 %;
+  `-fundering` *Einde: 01-09-2027 12:00*, *11 taken, 48 werkdagen*, funderingsmetselwerk 28–29 jun, Fundering 69 %;
+  `-metselwerk` gelijk aan `na-tut-6`. Het einde staat met kloktijd in de statusbalk zodra het niet op het einde van
+  een werkdag valt. Gepind in `check-tutorial-project.ts` van de app (nl en en).
+- **`na-tut-6`**: `na-tut-5` + baseline *Basisplanning* (`Baseline` in de en-variant; oplevering ma 30 aug 16:00),
   statusdatum ma 28 jun 2027 en voortgang: Start bouw 7 jun, Bouwplaats 7–8 jun, Tuin 9 jun, Uitzetten 10 jun,
   Funderingssleuf ontgraven 11–15 jun (3 in plaats van 2 werkdagen), Wapening 16–18 jun, Inspectie 18 jun,
-  Fundering storten ma 21 jun 07:00–14:00, Funderingsmetselwerk gestart vr 25 jun op 50 %. Statusbalk
-  *Kritiek pad: 10 taken, 47 werkdagen*, *Einde: 31-08-2027*: oplevering di 31 aug, 1 werkdag later dan de
-  baseline (30 aug). Kritiek: Funderingsmetselwerk, Buitenspouwblad, Kozijnen, Achtergevel doorbreken,
-  Installaties, Stucwerk, Dekvloer, Tegelwerk, Opleverpunten, Oplevering; de acht voltooide taken zijn
-  niet kritiek. Fase Voorbereiding 100 %, Fundering 81 % (6,75 van 8,375 werkdagen gewicht). Funderingsmetselwerk
-  25–28 jun (restwerk 1 werkdag op de statusdatum), Kanaalplaatvloer di 29 jun (was 28 jun). Zonder
+  Fundering storten ma 21 jun 07:00–14:00, Funderingsmetselwerk gestart vr 25 jun op 50 %. In `na-tut-5` heeft het
+  ontgraven 0,63 dag (5 uur) speling tot de SNET van Kozijnen plaatsen (14 jul); het is daar niet kritiek. Statusbalk
+  *Kritiek pad: 11 taken, 47 werkdagen*, *Einde: 31-08-2027 12:00*: oplevering di 31 aug 12:00, 5 werkuren na de
+  baseline. Kritiek: Funderingsmetselwerk, Kanaalplaatvloer, Buitenspouwblad, Kozijnen, Achtergevel doorbreken,
+  Installaties, Stucwerk, Dekvloer, Tegelwerk, Opleverpunten, Oplevering; de acht voltooide taken zijn niet kritiek.
+  Fase Voorbereiding 100 %, Fundering 81 % (6,8 van 8,4 werkdagen gewicht; de app rondt het gewicht per taak af op
+  0,1 werkdag: stort 0,8, kanaalplaatvloer 0,6). Funderingsmetselwerk 25–28 jun (restwerk 1 werkdag op de
+  statusdatum), Kanaalplaatvloer di 29 jun 07:00–12:00 (baseline vr 25 jun 14:00 – ma 28 jun 10:00). Zonder
   voortgang, alleen met statusdatum en Bereken: alles wat niet begonnen is schuift naar 28 jun, oplevering 20
-  sep, *1 deadline(s) overschreden*.
-  Variance (alle bladtaken): 19 *Later*, 0 *Eerder*, 4 *Op schema*, *Projecteinde: +1 werkdagen*; ontgraven
-  start 0 / einde +1, alle taken daarna +1 / +1. Voortgangsrapport: statusdatum 28-06-2027, periode
-  29-05-2027 – 28-06-2027, vooruitblik t/m 29-07-2027, baseline-einde 30-08-2027, prognose-einde 31-08-2027,
-  Δ einde +1, gepland 28,7 % (12,375 van 43,125 werkdagen), werkelijk 25 % (10,75; 24,9 %), 8 / 23
-  voltooid, 1 in uitvoering, 14 niet gestart. PDF (A4 liggend): `<project>-voortgang.pdf` 3 pagina's,
-  `<project>-afwijkingen.pdf` 1 pagina; een export (XML, CSV, …) meldt in de browser *Opgeslagen als download*.
-  De PDF van het Voortgangsrapport heeft dezelfde cijfers als het scherm (tekst uit de PDF gelezen).
+  sep 10:00, *1 deadline(s) overschreden*.
+  Variance (alle bladtaken): 19 *Later*, 0 *Eerder*, 4 *Op schema*, *Projecteinde: +1 werkdagen*. De kolommen Δ
+  start en Δ einde tellen werkdagen tussen datums, niet uren: ontgraven 0 / +1; wapening, inspectie, stort,
+  spouwbladen, dakelementen en dakbedekking +1 / +1; funderingsmetselwerk en kanaalplaatvloer +2 / +1; kozijnen t/m
+  opleverpunten 0 / +1; Oplevering +1 / +1. Voortgangsrapport: statusdatum 28-06-2027, periode 29-05-2027 –
+  28-06-2027, vooruitblik t/m 29-07-2027, baseline-einde 30-08-2027, prognose-einde 31-08-2027, Δ einde +1, gepland
+  31 % (13,4 van 43,2 werkdagen, waarvan 1 van de 5 dagen binnenspouwblad dat volgens de baseline op 28 jun begon),
+  werkelijk 25 % (10,8), 8 / 23 voltooid, 1 in uitvoering, 14 niet gestart, 11 kritiek. PDF (A4 liggend):
+  `<project>-voortgang.pdf` (en `-progress.pdf`) en `<project>-afwijkingen.pdf` (en `-variance.pdf`). Een export
+  meldt in een browser zonder opslagvenster *Opgeslagen als download*; Chromium toont een opslagvenster.
 - **`na-tut-7`**: gelijk aan `na-tut-6` (een rapport is geen projectdata); bestand byte-gelijk.
 
 ## `minAppVersion`: 2026.10.0
@@ -301,16 +300,9 @@ motor ze, dan wordt `tests/planning/check-tutorial-project.ts` in de app rood; p
 `minAppVersion` staat op `2026.10.0`, de eerste app-release met extensiecontract 1.4 (besluit eigenaar,
 2026-10-07; release v2026.9.0 heeft contract 1.0.0). Pas na die release een catalogusentry maken.
 
-Gevolg tot de bump: de app op `main` heet nog `2026.9.0` (`package.json`), en de lader vergelijkt de
-versienummers per deel (`extensionLoader.ts`, `compareVersions`). Een build van vóór de bump naar 2026.10.0,
-ook de dev-server en de browserversie, weigert deze ZIP dus met *Vereist Open Planner Studio ≥ 2026.10.0*.
-Wie vóór de release lokaal wil testen, zet `minAppVersion` tijdelijk terug in een eigen kopie, of draait
-eerst `npm run bump 2026.10.0` in de app (niet committen).
-
 ## Beelden
 
-`img/<taal>/tut-<n>-<onderwerp>.webp` zijn **gegenereerd**, niet met de hand gemaakt. In een checkout van de app
-(branch `claude/tutorial-screenshots`, PR OpenAEC-Foundation/open-planner-studio#288):
+`img/<taal>/tut-<n>-<onderwerp>.webp` zijn **gegenereerd**, niet met de hand gemaakt. In een checkout van de app:
 
 ```bash
 npm run gen:docs-screenshots -- --out <pad naar extensions/tutorials>
@@ -328,7 +320,7 @@ Welke beelden, en waar (`STEP_IMAGES` in `main.js`, met alt-tekst in nl en en):
 
 - alleen waar het beeld iets toevoegt: een venster dat je moet invullen (Nieuw project, Type relatie,
   Feestdagen genereren, Instellingen › Planning) en wat je na een stap ziet als dat in woorden lastig is (de
-  Gantt na Bereken, het histogram, de afwijking, de rapporten). Twee tot vijf per tutorial;
+  Gantt na Bereken, het histogram, de afwijking, de rapporten). Eén tot vijf per tutorial;
 - `at: 'task'` onder de opdracht (het venster tijdens de stap), `at: 'explain'` in *Wat je nu ziet, en
   waarom*, na de eerste alinea (die zegt wat je ziet);
 - in het artikel staan ze allemaal; in het paneel alleen `panel: true`: de twee kleine uitsneden uit de
@@ -336,9 +328,10 @@ Welke beelden, en waar (`STEP_IMAGES` in `main.js`, met alt-tekst in nl en en):
   paneel, en precies waar het paneel overheen kan liggen. De grote beelden zouden in het paneel (296 px)
   onleesbaar klein worden.
 
-Wat de stapscripts in de app ook vonden: een klik in het veld **Duur** (Eigenschappen) zet de cursor áchter de
-oude waarde, dus typen voegt toe (5 → 52, 1 → 16h); bij **Max. eenheden** in het resourcepaneel wordt 2 zo 21.
-Tutorial 1, 4 en 5 zeggen nu *dubbelklik* in die velden (dubbelklikken selecteert de waarde).
+Tutorial 1, 4 en 5 zeggen *dubbelklik* in de velden **Duur**, **Max. eenheden**, **Inzet** en **Eenh./dag**:
+dat selecteert de waarde, ook als het veld al de focus heeft. Sinds app-commit `039d1be97` (21 oktober 2026)
+selecteert één klik in een veld dat nog geen focus had de waarde ook; de tekst zegt niet meer dat één klik de cursor
+achter de oude waarde zet (in de app nagelopen op `514f3059c`: één klik en `3` typen geeft 3).
 
 ## Projectbestanden
 
@@ -366,30 +359,36 @@ om dezelfde reden: de API kan geen resources, toewijzingen of werkregels schrijv
 (app-generator, branch `claude/tutorial-tussenstanden-tut6`) idem: de API kan geen baseline, statusdatum of (via
 de regels van de app) voortgang schrijven.
 
-`start-tut-1` en `na-tut-1` zijn op 7 oktober 2026 opnieuw gegenereerd (app op `main` `a2063790`), zodat alle
-standen uit dezelfde generator komen: ze hadden nog schrijfversie 0.1 en een ongecodeerd gedachtestreepje in de
-projectbeschrijving. Verder zijn ze gelijk gebleven (alleen GUIDs, interne id's en tijdstempels verschillen), en
-tutorial 1 loopt er in de app, nl en en, hetzelfde mee. De andere bestanden in `projects/` verschillen van de
-huidige generatoruitvoer alleen in GUIDs, interne id's en tijdstempels.
+Alle 36 bestanden zijn op 7 december 2026 opnieuw gegenereerd (app op `main` `514f3059c`, versie 1.3.0). De
+vorige bestanden kwamen van vóór het minutenmodel: zonder `TimeModel`, schema `IFC4X3` in plaats van
+`IFC4X3_ADD2`, en vanaf `tussen-tut-3-bouwvak` met de oude feestdagenreeks (41 perioden; de generator van nu
+geeft *24 feestdagen, 2026–2028*). Hun einddatums stonden in de oude datumvorm (07:00 van de laatste dag). De app
+van nu rekent zulke bestanden bij het openen om: `na-tut-1`, `na-tut-4`, `na-tut-5` en `na-tut-6` openden met de
+melding over die omrekening en stonden meteen op *Niet opgeslagen* (in de app nagelopen; `na-tut-2`, `na-tut-3` en
+`tussen-tut-3-bouwvak` openden schoon). De nieuwe bestanden openen schoon, zonder melding, in de stand die de
+tekst beschrijft; alle zeven tutorials eindigen in nl en en op de meegeleverde eindstand.
 
 ## ZIP maken en leveren via CI
 
 De tutorials worden uitsluitend in GitHub CI gepakt. Het bestaande inhoudsrecept blijft:
 `manifest.json main.js projects/nl/*.ifc projects/en/*.ifc img/nl/*.webp img/en/*.webp`.
 De vaste lijst staat in [tutorial-package-files.txt](../../scripts/tutorial-package-files.txt):
-2 bronbestanden, 18 IFC-bestanden per taal en 20 WebP-afbeeldingen per taal, samen **exact 78 entries**.
+2 bronbestanden, 18 IFC-bestanden per taal en 19 WebP-afbeeldingen per taal, samen **exact 76 entries**.
 Een ontbrekend of extra bestand onder `projects/` of `img/`, een afwijkende ZIP-entry, een dubbel pad,
 een symlink of afwijkende bron-/assetbytes maakt de controle rood. De appgrenzen blijven 24 MiB per
 bestand en 48 MiB samen.
 
 ### Versie en bestaande installaties
 
-De bron levert patchversie **1.2.4**. 1.2.2 liet tutorial 5, stap *Het taaktype: Vast werk*, de app-instelling
-*Taaktypes gebruiken* en het veld *Taaktype* volgen (issue OpenAEC-Foundation/open-planner-studio#1616); 1.2.3 zette
-stap *Een tweede stukadoor* daarop gelijk (16u in plaats van 32u); 1.2.4 zet de rest van tutorial 5 gelijk met de
-app (histogram, overbezetting, nivelleren, intro en slot, de term *taaktype* en de gidslinks). De bestaande ZIP's
-1.2.0 tot en met 1.2.3 blijven intact; de nieuwe URL wordt
-`https://raw.githubusercontent.com/OpenAEC-Foundation/open-planner-studio-extensions/main/extensions/tutorials/tutorials-1.2.4.zip`.
+De bron levert versie **1.3.0**. 1.2.2 tot en met 1.2.4 zetten tutorial 5 gelijk met de app (issue
+OpenAEC-Foundation/open-planner-studio#1616). 1.3.0 loopt alle zeven tutorials na tegen de app op `main`, nl en en:
+tutorial 4 verliest de stap *Urenplanning aanzetten* (de instelling bestaat niet meer) en volgt de kloktijden van
+nu; tutorial 2, 3, 6 en 7 krijgen de huidige labels, getallen en gidslinks; tutorial 5 een controle die het
+stucwerk in uren herkent; tutorial 1 legt uit waarom een losse startmijlpaal aan het einde van de dag staat; de
+zinnen dat één klik de cursor achter de oude waarde zet zijn weg; alle beelden en alle 36 projectbestanden komen
+opnieuw uit de app. De bestaande ZIP's 1.2.0 tot en
+met 1.2.4 blijven intact; de nieuwe URL wordt
+`https://raw.githubusercontent.com/OpenAEC-Foundation/open-planner-studio-extensions/main/extensions/tutorials/tutorials-1.3.0.zip`.
 Dat geeft de nieuwe bytes een eigen versie en download-URL. De catalogus en het ZIP-manifest moeten
 exact hetzelfde id en versienummer hebben: de app weigert een verschil. `minAppVersion` blijft `2026.10.0`.
 
@@ -407,7 +406,7 @@ Er is geen dispatch, tag/release, automatische writeback of publicatiestap.
 1. Node 22 controleert `main.js` met `--check` (syntax, geen tutorialuitvoering).
 2. De contracttests bewaken onder meer ontbrekende/extra/dubbele paden, gewijzigde bron-/assetbytes,
    reproduceerbaarheid en weigering van een oud pakket of verkeerde catalogusmetadata.
-3. De builder maakt en herleest de ZIP; alle 78 entries moeten bytegelijk zijn aan de bronbestanden.
+3. De builder maakt en herleest de ZIP; alle 76 entries moeten bytegelijk zijn aan de bronbestanden.
 4. CI bewaart het artefact **`tutorials-<versie>-<headsha>-<poging>`** gedurende 14 dagen, met:
    - `tutorials-<versie>.zip` en `tutorials-<versie>.zip.sha256`;
    - `package-inputs.json`: head, versie, entryaantal en grootte/SHA-256 van elk bronbestand;
@@ -417,23 +416,23 @@ Er is geen dispatch, tag/release, automatische writeback of publicatiestap.
    de geldigheid van `lastUpdated` worden gecontroleerd. Geen tijdelijke uitzondering of foutonderdrukking.
 
 Tijdens de voorbereidingscommit zijn het nieuwe CI-artefact en de latere leveringscommit twee aparte
-stappen: de bestaande ZIP/catalogus leveren nog 1.2.0. De laatste CI-stap blijft daarom rood tot de
+stappen: de bestaande ZIP/catalogus leveren nog de vorige versie. De laatste CI-stap blijft daarom rood tot de
 juiste ZIP van de nieuwe versie en catalogusmetadata zijn gecommit. Een beschikbare ZIP betekent nog geen groene leveringspoort.
 
 ### Reproduceerbaarheid en afronden
 
-Dezelfde 78 bestanden krijgen een vaste lexicografische volgorde, ZIP-tijd `1980-01-01 00:00:00`,
+Dezelfde 76 bestanden krijgen een vaste lexicografische volgorde, ZIP-tijd `1980-01-01 00:00:00`,
 reguliere bestandsmodus 0644, geen extra velden/commentaar en compressiemethode **STORE**. Daarmee hangt
 de ZIP niet af van bestandstijden, tijdzone of zlib-versie. Dit is het bestaande `zip -X`-inhoudsrecept
 met genormaliseerde metadata; circa 2,7 MB blijft ruim binnen de appgrenzen. De app ondersteunt STORE.
 Head en catalogusdatum zitten buiten de ZIP, zodat alleen een catalogus-/documentatiecommit dezelfde
-ZIP reproduceert. Wijzigt een van de 78 bronbestanden, dan moet een nieuw CI-artefact worden gebruikt.
+ZIP reproduceert. Wijzigt een van de 76 bronbestanden, dan moet een nieuw CI-artefact worden gebruikt.
 
 De reviewer/ouder rondt het concrete pakket als volgt af:
 
 1. Download het artefact van de bedoelde head en run met `gh run download <run-id> --repo
    OpenAEC-Foundation/open-planner-studio-extensions --name tutorials-<versie>-<headsha>-<poging> --dir <artefactmap>`.
-   Controleer de head in `package-inputs.json`, de ZIP-digest en de 78 bron-/assetbytes. De `.sha256`
+   Controleer de head in `package-inputs.json`, de ZIP-digest en de 76 bron-/assetbytes. De `.sha256`
    hoort bij de binnenste tutorials-ZIP; de Actions-artefactdigest hoort bij de transportcontainer.
 2. Kopieer de ongewijzigde CI-ZIP naar `extensions/tutorials/tutorials-<versie>.zip` en voeg die met
    `git add -f` toe. Neem de tutorials-entry uit `catalog-entry.json` over en zet `lastUpdated` op de
@@ -441,7 +440,7 @@ De reviewer/ouder rondt het concrete pakket als volgt af:
 3. Commit en push volgens de gewone reviewafspraken (agents: hooks uit). Die push bouwt opnieuw uit
    de definitieve head en controleert bron, ZIP en catalogus; wacht op groene CI en onafhankelijke review.
 4. Een gewone merge naar `main` levert de raw-bestanden. Controleer daarna de werkelijk geleverde ZIP,
-   catalogushash en gecorrigeerde `main.js`. Pas met dat bewijs kan app-knownbug 72 worden verwijderd.
+   catalogushash en gecorrigeerde `main.js`.
    Een tag of GitHub Release is niet nodig.
 
 De actions zijn op volledige commits gepind volgens de

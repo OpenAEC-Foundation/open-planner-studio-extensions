@@ -29,7 +29,7 @@ def digest(data):
 
 def load_inputs(source=SOURCE, listing=ROOT / "scripts/tutorial-package-files.txt"):
     names = listing.read_text(encoding="utf-8").splitlines()
-    require(len(names) == len(set(names)) == 78, "De vaste lijst moet exact 78 unieke entries bevatten")
+    require(len(names) == len(set(names)) == 76, "De vaste lijst moet exact 76 unieke entries bevatten")
     for name in names:
         path = PurePosixPath(name)
         require(name.isascii() and not path.is_absolute() and ".." not in path.parts
@@ -58,7 +58,7 @@ def load_inputs(source=SOURCE, listing=ROOT / "scripts/tutorial-package-files.tx
 
 def make_zip(files):
     # STORE voorkomt verschillen door zlib-versies. Tijd, volgorde en attributen zijn vast;
-    # de circa 2,7 MB blijft ruim binnen de appgrens en heeft dezelfde 78 entries als zip -X.
+    # de circa 2,7 MB blijft ruim binnen de appgrens en heeft dezelfde 76 entries als zip -X.
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_STORED, allowZip64=False) as archive:
         for name, data in sorted(files.items()):
@@ -73,8 +73,8 @@ def make_zip(files):
 def check_zip(data, files):
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         names = archive.namelist()
-        require(len(names) == len(set(names)) == 78 and set(names) == set(files),
-                "ZIP moet exact de 78 bronpaden bevatten, zonder duplicaten/extra entries")
+        require(len(names) == len(set(names)) == 76 and set(names) == set(files),
+                "ZIP moet exact de 76 bronpaden bevatten, zonder duplicaten/extra entries")
         for info in archive.infolist():
             require(not info.is_dir() and not info.flag_bits & 1
                     and stat.S_ISREG(info.external_attr >> 16), f"Ongeldige ZIP-entry: {info.filename}")
@@ -130,7 +130,7 @@ def main():
     if args.mode == "verify":
         errors = delivery_errors(files, manifest, candidate, catalog)
         require(not errors, "Leveringspoort ROOD:\n- " + "\n- ".join(errors))
-        print(f"Leveringspoort GROEN: tutorials {manifest['version']}, 78 bron-/pakketentries en catalogus gelijk")
+        print(f"Leveringspoort GROEN: tutorials {manifest['version']}, 76 bron-/pakketentries en catalogus gelijk")
         return
 
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
@@ -152,7 +152,7 @@ def main():
     (OUT / "catalog-entry.json").write_text(json.dumps(proposal, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
         output.write(f"version={manifest['version']}\n")
-    print(f"CI-pakket gemaakt en gecontroleerd: {filename}; 78 entries; SHA256 {digest(candidate)}")
+    print(f"CI-pakket gemaakt en gecontroleerd: {filename}; 76 entries; SHA256 {digest(candidate)}")
 
 
 if __name__ == "__main__":

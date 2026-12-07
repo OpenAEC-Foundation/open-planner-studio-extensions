@@ -35,12 +35,12 @@
  * Buitenspouwblad metselen als enige kritieke taak), tutorial 2 uit `na-tut-2` (6 augustus 2027, 21
  * taken, 45 werkdagen, 2 werkdagen speling), tutorial 3 uit `tussen-tut-3-bouwvak` (27 augustus 2027)
  * en `na-tut-3` (1 september 2027, 8 taken, 48 werkdagen), tutorial 4 uit `na-tut-4` (kloktijden van de
- * stort en de kraan, 3,25 en 3,38 dagen speling) en tutorial 5 uit `tussen-tut-5-werkregel` (30 augustus
+ * stort en de kraan, 3,88 en 3,13 dagen speling) en tutorial 5 uit `tussen-tut-5-werkregel` (30 augustus
  * 2027, 8 kritieke taken, 46 werkdagen, metselaar 6 dagen overbezet) en `na-tut-5` (8 kritieke taken,
  * nivelleervertraging 5, 0,63 dag speling over).
  *
  * Tutorial 6 en 7 komen uit `na-tut-6` (basisplanning, statusdatum 28 juni 2027, voortgang; oplevering 31 augustus
- * 2027, 10 kritieke taken, 47 werkdagen); `na-tut-7` is gelijk aan `na-tut-6` (een rapport is geen projectdata).
+ * 2027 12:00, 11 kritieke taken, 47 werkdagen); `na-tut-7` is gelijk aan `na-tut-6` (een rapport is geen projectdata).
  * Toon mij en Opnieuw van tutorial 6 stap 2–7 openen de tussenstanden `tussen-tut-6-baseline`, `-statusdatum`,
  * `-voorbereiding`, `-ontgraven`, `-fundering` en `-metselwerk` (vóór Bereken vastgelegd; de app rekent ze bij het
  * openen door: einde 30 augustus, 20 september, 14 september, 10 september, 1 september en 31 augustus 2027).
@@ -531,15 +531,11 @@ const deadlineCalculated = (api, date) => constraintCalculated(api) && deadlineI
 // TUTORIAL 4 EN 5 — de logica: uren, resources, werkregel en nivelleren
 // ══════════════════════════════════════════════════════════════════════════════════════════════
 //
-// Tutorial 4 werkt op `na-tut-3`, tutorial 5 op `na-tut-4`. De getallen in de tekst (kloktijden, 3,25 en
-// 3,38 dagen speling, 12 uur kraan, 30 augustus, 46 werkdagen, 0,63 dag speling na nivelleren, …) komen uit de standen
+// Tutorial 4 werkt op `na-tut-3`, tutorial 5 op `na-tut-4`. De getallen in de tekst (kloktijden, 3,88 en
+// 3,13 dagen speling, 12 uur kraan, 30 augustus, 46 werkdagen, 0,63 dag speling na nivelleren, …) komen uit de standen
 // `na-tut-4` en `na-tut-5` van de generator en uit wat-als-berekeningen op die standen (zie README).
 //
 // WAT DE EXTENSIE-API HIER NIET KAN, en wat daarvan het gevolg is:
-//   • De instelling Urenplanning (en Taaktypes gebruiken) is een instelling van de app, geen
-//     documentdata. `api.data` kent geen instellingen. Tutorial 4 stap "Urenplanning aanzetten" leest de
-//     bewaarde instelling (`ops-enableHourPlanning` in localStorage, zie settingsRegistry van de app) en
-//     heeft geen Toon mij.
 //   • Resources, toewijzingen en werkregels zijn te LEZEN (`getResources`, `getAssignments`, `task.workRule`)
 //     maar niet te schrijven. De checks van tutorial 5 kunnen dus alles volgen; Toon mij opent per stap een
 //     meegeleverde stand van de generator waarin de stap gedaan is: `tussen-tut-5-resources` (na-tut-4 + de
@@ -549,7 +545,7 @@ const deadlineCalculated = (api, date) => constraintCalculated(api) && deadlineI
 //     stukadoor; Toon mij op stap 3–5 opent dus steeds de stand met álle toewijzingen, en op stap 6 die met
 //     ook de tweede stukadoor (de tekst zegt dat).
 
-// ── Urenplanning (tutorial 4) ─────────────────────────────────────────────────────────────────
+// ── Uren (tutorial 4) ─────────────────────────────────────────────────────────────────
 
 /** De drie taken die in uren gaan, met hun duur in werkminuten (gelijk aan HOUR_TASKS van de generator). */
 const HOUR_ORDER = ['pour', 'floor', 'roofElements'];
@@ -563,53 +559,6 @@ function hourMinutes(api, key) {
   return t && t.time.durationUnit === 'hours' && typeof t.time.durationMinutes === 'number' ? t.time.durationMinutes : null;
 }
 
-/** De bewaarde instelling Urenplanning in de app (`settingsRegistry.ts`/`settingsStore.ts`: `ops-<naam>`). */
-const HOUR_PLANNING_KEY = 'ops-enableHourPlanning';
-
-/** De `ops-`-sleutels die nu op `true` staan (de vorm waarin de app een aangezette schakelaar bewaart). */
-function trueSettingKeys() {
-  const keys = new Set();
-  const storage = window.localStorage;
-  for (let i = 0; i < storage.length; i++) {
-    const key = storage.key(i);
-    if (key && key.startsWith('ops-') && storage.getItem(key) === 'true') keys.add(key);
-  }
-  return keys;
-}
-
-/** Vangnet voor de controle hieronder: de schakelaars die bij de vorige blik (of de start van tutorial 4) aan
- *  stonden. Bijgewerkt bij elke controle, zodat ook uit- en weer aanzetten van een schakelaar telt. */
-let trueSettingsSeen = null;
-
-/**
- * Staat urenplanning aan? Een instelling van de app, geen projectdata: de extensie-API kent geen
- * instellingen, dus lezen we de bewaarde instelling. Wat de app daarover vastlegt (nagelopen in de app):
- * de standaard is uit en de sleutel ontbreekt dan; élke route die Urenplanning aanzet (Instellingen, de
- * melding "Urenplanning aanzetten", het veld Duur) schrijft `ops-enableHourPlanning` = `true`, en uitzetten
- * schrijft `false`. Een ontbrekende sleutel betekent dus "nooit veranderd, dus uit", of dat de app de
- * sleutel hernoemd heeft. Dat laatste mag een lezer niet laten vastlopen.
- *
- * Vangnet: staat de sleutel niet op `true`, maar is sinds de vorige controle (of de start van tutorial 4)
- * een ándere `ops-`-schakelaar op `true` gesprongen, dan heeft de lezer een instelling aangezet die wij niet
- * lezen. Dan gooit de controle met uitleg: de app meldt dat en de stap valt terug op "Klaar, volgende".
- * Zonder zo'n sprong blijft de controle gewoon wachten, zodat hij voor een gewone lezer betekenis houdt.
- * Stond de hernoemde schakelaar al aan, dan springt hij pas bij uit- en weer aanzetten; dat zegt de tekst.
- * Kan de opslag niet gelezen worden (geblokkeerd), dan gooit `localStorage` zelf, met hetzelfde gevolg.
- */
-function hourPlanningOn() {
-  if (window.localStorage.getItem(HOUR_PLANNING_KEY) === 'true') return true;
-  if (trueSettingsSeen) {
-    const now = trueSettingKeys();
-    const switchedOn = [...now].filter(key => key !== HOUR_PLANNING_KEY && !trueSettingsSeen.has(key));
-    trueSettingsSeen = now;
-    if (switchedOn.length > 0) {
-      throw new Error(uiLang() === 'nl'
-        ? `De instelling Urenplanning is niet te lezen (${HOUR_PLANNING_KEY}; wel aangezet: ${switchedOn.join(', ')}). Staat Urenplanning aan, klik dan op Klaar, volgende.`
-        : `The Hour planning setting cannot be read (${HOUR_PLANNING_KEY}; switched on instead: ${switchedOn.join(', ')}). If Hour planning is on, click Done, next.`);
-    }
-  }
-  return false;
-}
 
 /** Zet een taak op `minutes` werkminuten in uren (zoals het veld Duur bij invoer "6h"). */
 function setHourMinutes(api, key, minutes) {
@@ -691,15 +640,17 @@ function assignmentDone(api, [taskKey, resourceKey, units]) {
 }
 const assignmentsDone = (api, group) => resourcesDone(api) && ASSIGN_GROUPS[group].every(a => assignmentDone(api, a));
 
-/** De werkregel van het stucwerk: Vast werk, twee stukadoors, dus 2 werkdagen (was 4). */
-const PLASTER = { units: 2, days: 2 };
+/** De werkregel van het stucwerk: Vast werk, twee stukadoors, dus 16 uur (was 32 uur, 4 werkdagen). */
+const PLASTER = { units: 2, days: 2, minutes: 16 * 60 };
 function workRuleDone(api) {
   const t = taskByKey(api, 'plaster');
   const r = resourceByKey(api, 'plasterer');
   if (!t || !r) return false;
   const a = api.data.getAssignments().find(x => x.taskId === t.id && x.resourceId === r.id);
   return t.workRule === 'FIXED_WORK' && !!a && Math.abs(a.unitsPerDay - PLASTER.units) < 1e-9
-    && t.time.durationUnit !== 'hours' && Math.abs(t.time.scheduleDuration - PLASTER.days) < 1e-9;
+    && (t.time.durationUnit === 'hours'
+      ? t.time.durationMinutes === PLASTER.minutes
+      : Math.abs(t.time.scheduleDuration - PLASTER.days) < 1e-9);
 }
 
 /** Staat het stucwerk op Vast werk (de inzet mag nog 1 zijn)? */
@@ -833,7 +784,7 @@ const TEXT_1 = {
         ],
         explain: [
           'Start bouw staat direct onder Voorbereiding, maar op hetzelfde niveau: hij kreeg WBS-nummer 2, en Fundering schoof door naar 3. In de Gantt is hij een ruit, en zijn duur is 0. (Gebruikte je **Toon mij**, dan staat Start bouw meteen ingesprongen als 1.1 en is stap 4 ook gedaan.)',
-          'Een mijlpaal is een moment, geen werk. Hij kost geen tijd, maar er hangt wel iets van af: hier het moment dat de aannemer begint. Een startmijlpaal hoort bij het begin van een werkdag, een eindmijlpaal bij het einde ervan.',
+          'Een mijlpaal is een moment, geen werk. Hij kost geen tijd, maar er hangt wel iets van af: hier het moment dat de aannemer begint. Een startmijlpaal hoort bij het begin van een werkdag, een eindmijlpaal bij het einde ervan. Zolang een startmijlpaal nog los staat, zonder voorganger of opvolger, zet de app hem na F5 aan het einde van de dag; in tutorial 2 krijgt Start bouw opvolgers en staat hij aan het begin.',
         ],
       },
       inspringen: {
@@ -850,7 +801,7 @@ const TEXT_1 = {
       voorbereiding: {
         title: 'De taken van de voorbereiding',
         task: [
-          'Start bouw is nog geselecteerd. Klik op *Start › Taken › Taak*, typ de naam en druk op Enter. Dubbelklik daarna in **Eigenschappen** in het veld **Duur**, zodat de 5 geselecteerd is, typ het aantal werkdagen en druk op Enter. Met één klik staat de cursor achter de 5 en wordt 2 dan 52. Doe dat voor deze drie taken, in deze volgorde:',
+          'Start bouw is nog geselecteerd. Klik op *Start › Taken › Taak*, typ de naam en druk op Enter. Dubbelklik daarna in **Eigenschappen** in het veld **Duur**, zodat de 5 geselecteerd is, typ het aantal werkdagen en druk op Enter. Doe dat voor deze drie taken, in deze volgorde:',
           '- `Bouwplaats inrichten`, 2 werkdagen: hekken, keet en bouwstroom neerzetten.\n- `Tuin en bestrating verwijderen`, 1 werkdag: ruimte maken voor de aanbouw.\n- `Aanbouw uitzetten`, 1 werkdag: de maten van de aanbouw op de grond zetten.',
           'Tik je iets verkeerd, dan draait *Start › Bewerken › Ongedaan* (Ctrl+Z) je laatste handeling terug.',
         ],
@@ -962,7 +913,7 @@ const TEXT_1 = {
         ],
         explain: [
           'Start of construction sits directly below Preparation, but at the same level: it got WBS number 2, and Foundations moved on to 3. In the Gantt it is a diamond, and its duration is 0. (If you used **Show me**, Start of construction is already indented as 1.1 and step 4 is done as well.)',
-          'A milestone is a moment, not work. It takes no time, but something depends on it: here the moment the contractor starts. A start milestone belongs to the start of a working day, a finish milestone to its end.',
+          'A milestone is a moment, not work. It takes no time, but something depends on it: here the moment the contractor starts. A start milestone belongs to the start of a working day, a finish milestone to its end. As long as a start milestone stands alone, without predecessor or successor, the app puts it at the end of the day after F5; in tutorial 2 Start of construction gets successors and sits at the start.',
         ],
       },
       inspringen: {
@@ -979,7 +930,7 @@ const TEXT_1 = {
       voorbereiding: {
         title: 'The preparation tasks',
         task: [
-          'Start of construction is still selected. Click *Home › Tasks › Task*, type the name and press Enter. Then double-click the **Duration** field in **Properties**, so that the 5 is selected, type the number of working days and press Enter. With a single click the cursor sits after the 5, and 2 becomes 52. Do this for these three tasks, in this order:',
+          'Start of construction is still selected. Click *Home › Tasks › Task*, type the name and press Enter. Then double-click the **Duration** field in **Properties**, so that the 5 is selected, type the number of working days and press Enter. Do this for these three tasks, in this order:',
           '- `Set up site`, 2 working days: fences, site hut and site power.\n- `Clear garden and paving`, 1 working day: making room for the extension.\n- `Set out the extension`, 1 working day: marking the extension out on the ground.',
           'Made a typo? *Home › Edit › Undo* (Ctrl+Z) reverses your last action.',
         ],
@@ -1061,7 +1012,7 @@ const TEXT_2 = {
       '- **Het kritieke pad is de langste keten van taken.** Elke taak erop bepaalt de einddatum: 21 taken, 45 werkdagen. Loopt er één een dag uit, dan schuift de oplevering een dag.',
       '- **Speling is de ruimte van een taak buiten het kritieke pad.** Het buitenspouwblad heeft 2 werkdagen speling omdat de keten binnenspouwblad, dakelementen en dakbedekking (8 werkdagen) 2 werkdagen langer duurt dan het buitenspouwblad (6); de kozijnen wachten op beide. Loopt hij meer dan 2 werkdagen uit, dan schuift de oplevering.',
       '- **Het kritieke pad staat niet vast.** Met 9 werkdagen metselen liep het kritieke pad ineens door het buitenspouwblad, niet meer door het binnenspouwblad. Reken daarom na elke wijziging opnieuw.',
-      'Wil je je resultaat vergelijken? [Open het eindresultaat van deze tutorial](project://projects/nl/na-tut-2.ifc). De regels achter deze tutorial staan in [Relaties en lag](docs://uitleg-relaties) en [Kritiek pad en speling](docs://uitleg-kritiek-pad). Hoe je het in je eigen project doet, lees je in [Relaties leggen](docs://howto-relaties-leggen). Elke kolom van de tabel, ook Voorgangers, staat in [Tabelkolommen](docs://ref-tabelkolommen).',
+      'Wil je je resultaat vergelijken? [Open het eindresultaat van deze tutorial](project://projects/nl/na-tut-2.ifc). Hoe je relaties en lag in je eigen project legt, lees je in [Relaties leggen](docs://howto-relaties-leggen). Hoe de app bepaalt wat kritiek is en hoe hij de speling rekent, staat in [Rekenopties en conventies](docs://ref-rekenopties-en-conventies). Elke kolom van de tabel, ook Voorgangers, staat in [Tabelkolommen](docs://ref-tabelkolommen).',
     ],
     steps: {
       startpunt: {
@@ -1080,8 +1031,8 @@ const TEXT_2 = {
           'Klik in de takenlijst op **Start bouw** (1.1). Houd Ctrl (op een Mac ⌘) ingedrukt en klik op **Bouwplaats inrichten** (1.2). Klik op *Start › Taken › Relatie* en kies **Geselecteerde taken koppelen**.',
         ],
         explain: [
-          'Onderin verschijnt de melding *Relatie aangemaakt: Start bouw → Bouwplaats inrichten*, en in de Gantt loopt een stippellijn van de ene balk naar de andere. Selecteer je Bouwplaats inrichten, dan staat in het paneel *Eigenschappen*, onder *Afhankelijkheden*, de voorganger 1.1 met type **FS** en een lag van 0d.',
-          'Start bouw is nu de **voorganger** en Bouwplaats inrichten de **opvolger**. FS staat voor *Eind-Start*: de opvolger kan pas beginnen als de voorganger klaar is. Dat is de standaardrelatie en het type van alle relaties in dit project. De volgorde van je klikken telt: eerst de voorganger, dan de opvolger. Klik je andersom, dan wijst de relatie de verkeerde kant op.',
+          'In de Gantt loopt nu een stippellijn van de ene balk naar de andere. Selecteer je Bouwplaats inrichten, dan staat in het paneel *Eigenschappen*, onder *Afhankelijkheden*, de voorganger 1.1 met type **FS** en een lag van 0d.',
+          'Start bouw is nu de **voorganger** en Bouwplaats inrichten de **opvolger**. FS staat voor *Eind-Start*: de opvolger kan pas beginnen als de voorganger klaar is. Dat is de standaardrelatie en het type van alle relaties in dit project. *Geselecteerde taken koppelen* volgt de volgorde van de takenlijst, niet die van je klikken: de bovenste taak wordt de voorganger, de taak eronder de opvolger. Moet een relatie andersom, dan teken je hem of typ je hem in de tabel, zoals in de volgende stappen.',
           'De balken staan nog stil. Onderaan meldt de statusbalk *Verouderd — herbereken (F5)*: een relatie verandert de datums pas als je rekent.',
         ],
       },
@@ -1101,7 +1052,7 @@ const TEXT_2 = {
         title: 'De fundering, in de tabel',
         task: [
           'Ga naar het tabblad **Tabel**. Klik op de **+** rechts in de tabelkop (*Kolom toevoegen*), open het kopje **Relaties** en kies **Voorgangers**. De kolom Voorgangers staat nu rechts in de tabel.',
-          'Klik in die kolom op de cel van **Funderingssleuf ontgraven** (2.1) en begin meteen te typen: `1.4 FS`. Druk op Enter. Dat betekent: voorganger is taak 1.4, Aanbouw uitzetten, met een Eind-Start-relatie. Zet altijd een spatie tussen het nummer en het type: zonder spatie herkent de app de invoer niet. Druk je eerst op Enter, dan opent een zoekvak waarin je de taak aanklikt en met Enter bevestigt; dat werkt ook, maar hier typ je gewoon. Enter brengt je naar de cel eronder, dus je kunt doortypen:',
+          'Klik in die kolom op de cel van **Funderingssleuf ontgraven** (2.1) en begin meteen te typen: `1.4 FS`. Druk op Enter. Dat betekent: voorganger is taak 1.4, Aanbouw uitzetten, met een Eind-Start-relatie. De spatie tussen het nummer en het type mag je weglaten (`1.4FS`); de cel toont hem altijd met spatie. Druk je eerst op Enter, dan opent een zoekvak waarin je de taak aanklikt en met Enter bevestigt; dat werkt ook, maar hier typ je gewoon. Enter brengt je naar de cel eronder, dus je kunt doortypen:',
           '- 2.1 Funderingssleuf ontgraven: `1.4 FS`\n- 2.2 Wapening en bekisting fundering: `2.1 FS`\n- 2.3 Inspectie wapening: `2.2 FS`\n- 2.4 Fundering storten: `2.3 FS`',
         ],
         explain: [
@@ -1113,7 +1064,7 @@ const TEXT_2 = {
         title: 'Wachttijd: een lag',
         task: [
           'Beton moet uitharden voordat de metselaar erop kan. Klik in de kolom Voorgangers op de cel van **Funderingsmetselwerk** (2.5) en typ `2.4 FS+3`. Druk op Enter. De `+3` is de **lag**: drie werkdagen wachttijd na het einde van de voorganger.',
-          'Een lag telt standaard in werkdagen. Beton hardt ook in het weekend uit; wil je dat laten meetellen, dan typ je `2.4 FS+3ed` (kalenderdagen), zie [Relaties en lag](docs://uitleg-relaties). Hier houden we het bij werkdagen.',
+          'Een lag telt standaard in werkdagen. Beton hardt ook in het weekend uit; wil je dat laten meetellen, dan typ je `2.4 FS+3ed` (kalenderdagen), zie [Relaties leggen](docs://howto-relaties-leggen). Hier houden we het bij werkdagen.',
           'Druk daarna op F5, of klik op *Tabel › Planning › Bereken*.',
         ],
         explain: [
@@ -1163,7 +1114,7 @@ const TEXT_2 = {
           'Test de speling van het buitenspouwblad. Klik in de kolom **Duur** op zijn cel, typ `9` en druk op Enter. Druk daarna op F5, of klik op *Tabel › Planning › Bereken*.',
         ],
         explain: [
-          'Het buitenspouwblad had 2 werkdagen speling: 7 en 8 juli. Het dak (Binnenspouwblad 5 werkdagen, Dakelementen 1 en Dakbedekking 2, samen 8) duurt 2 werkdagen langer dan het buitenspouwblad (6), en de kozijnen wachten op allebei. Daarom stond het bliksemsymbool bij `3.4 FS`: de relatie met het dak is **bepalend**. Schilderwerk had 6 werkdagen speling, want het hoeft pas klaar te zijn als Opleverpunten en schoonmaken begint, en die wacht op het tegelwerk. Speling zegt dus niets over hoe belangrijk een taak is, alleen hoeveel tijd er nog over is. Meer daarover: [Kritiek pad en speling](docs://uitleg-kritiek-pad).',
+          'Het buitenspouwblad had 2 werkdagen speling: 7 en 8 juli. Het dak (Binnenspouwblad 5 werkdagen, Dakelementen 1 en Dakbedekking 2, samen 8) duurt 2 werkdagen langer dan het buitenspouwblad (6), en de kozijnen wachten op allebei. Daarom stond het bliksemsymbool bij `3.4 FS`: de relatie met het dak is **bepalend**. Schilderwerk had 6 werkdagen speling, want het hoeft pas klaar te zijn als Opleverpunten en schoonmaken begint, en die wacht op het tegelwerk. Speling zegt dus niets over hoe belangrijk een taak is, alleen hoeveel tijd er nog over is. Wat de kolommen Kritiek en Totale speling precies tonen, staat in [Tabelkolommen](docs://ref-tabelkolommen).',
           'Met 9 werkdagen is het buitenspouwblad klaar op vrijdag 9 juli: 3 werkdagen uitloop tegen 2 werkdagen speling. De oplevering schuift een werkdag, naar maandag 9 augustus. De statusbalk toont *Einde: 09-08-2027* en *Kritiek pad: 19 taken, 46 werkdagen*. Nu staat het bliksemsymbool bij `3.2 FS`: het buitenspouwblad is de bepalende voorganger geworden en het kritieke pad loopt door hem. Het binnenspouwblad, de dakelementen en de dakbedekking hebben 1 werkdag speling. Daarom reken je na elke wijziging opnieuw.',
         ],
       },
@@ -1177,7 +1128,7 @@ const TEXT_2 = {
           'Dit is het resultaat van tutorial 2, en het beginpunt van tutorial 3: daarin komen de bouwvak en twee datumafspraken erbij.',
         ],
         panelOnly: [
-          'Wil je je resultaat vergelijken? [Open het eindresultaat van deze tutorial](project://projects/nl/na-tut-2.ifc). Meer over de regels lees je in [Relaties en lag](docs://uitleg-relaties) en [Kritiek pad en speling](docs://uitleg-kritiek-pad). Hoe je het in je eigen project doet, lees je in [Relaties leggen](docs://howto-relaties-leggen). Elke kolom van de tabel, ook Voorgangers, staat in [Tabelkolommen](docs://ref-tabelkolommen).',
+          'Wil je je resultaat vergelijken? [Open het eindresultaat van deze tutorial](project://projects/nl/na-tut-2.ifc). Hoe je relaties en lag in je eigen project legt, lees je in [Relaties leggen](docs://howto-relaties-leggen). Hoe de app bepaalt wat kritiek is en hoe hij de speling rekent, staat in [Rekenopties en conventies](docs://ref-rekenopties-en-conventies). Elke kolom van de tabel, ook Voorgangers, staat in [Tabelkolommen](docs://ref-tabelkolommen).',
         ],
       },
     },
@@ -1201,7 +1152,7 @@ const TEXT_2 = {
       '- **The critical path is the longest chain of tasks.** Every task on it decides the finish date: 21 tasks, 45 work days. If one of them runs a day late, the handover moves a day.',
       '- **Float is the room a task has outside the critical path.** The outer cavity leaf has 2 working days of float because the chain inner cavity leaf, roof elements and roofing (8 working days) takes 2 working days longer than the outer leaf (6); the window frames wait for both. If it runs more than 2 working days late, the handover moves.',
       '- **The critical path is not fixed.** With 9 working days of bricklaying the critical path suddenly ran through the outer leaf, no longer through the inner leaf. So recalculate after every change.',
-      'Want to compare your result? [Open the end result of this tutorial](project://projects/en/na-tut-2.ifc). The rules behind this tutorial are in [Relations and lag](docs://uitleg-relaties) and [Critical path and float](docs://uitleg-kritiek-pad). How to do it in your own project is in [Adding relations](docs://howto-relaties-leggen). Every column of the table, including Predecessors, is in [Table columns](docs://ref-tabelkolommen).',
+      'Want to compare your result? [Open the end result of this tutorial](project://projects/en/na-tut-2.ifc). How to add relationships and lag in your own project is in [Adding relations](docs://howto-relaties-leggen). How the app decides what is critical and how it calculates float is in [Calculation options and conventions](docs://ref-rekenopties-en-conventies). Every column of the table, including Predecessors, is in [Table columns](docs://ref-tabelkolommen).',
     ],
     steps: {
       startpunt: {
@@ -1220,8 +1171,8 @@ const TEXT_2 = {
           'Click **Start of construction** (1.1) in the task list. Hold Ctrl (⌘ on a Mac) and click **Set up site** (1.2). Click *Home › Tasks › Link* and choose **Link selected tasks**.',
         ],
         explain: [
-          'The message *Relation created: Start of construction → Set up site* appears at the bottom, and in the Gantt a dotted line runs from one bar to the other. Select Set up site and in the *Properties* panel, under *Dependencies*, you see the predecessor 1.1 with type **FS** and a lag of 0d.',
-          'Start of construction is now the **predecessor** and Set up site the **successor**. FS stands for *finish-start*: the successor can only start when the predecessor has finished. It is the default relationship and the type of every relationship in this project. The order matters: you clicked the predecessor first, then the successor. The other way round, the relationship points the wrong way.',
+          'In the Gantt a dotted line now runs from one bar to the other. Select Set up site and in the *Properties* panel, under *Dependencies*, you see the predecessor 1.1 with type **FS** and a lag of 0d.',
+          'Start of construction is now the **predecessor** and Set up site the **successor**. FS stands for *finish-start*: the successor can only start when the predecessor has finished. It is the default relationship and the type of every relationship in this project. *Link selected tasks* follows the order of the task list, not the order of your clicks: the upper task becomes the predecessor, the task below it the successor. If a relationship has to go the other way, draw it or type it in the table, as in the next steps.',
           'The bars have not moved. The status bar says *Out of date — recalculate (F5)*: a relationship only changes the dates when you calculate.',
         ],
       },
@@ -1241,7 +1192,7 @@ const TEXT_2 = {
         title: 'The foundations, in the table',
         task: [
           'Go to the **Table** tab. Click the **+** at the right of the table header (*Add column*), open the **Relations** heading and choose **Predecessors**. The Predecessors column is now at the right of the table.',
-          'In that column, click the cell of **Excavate foundation trench** (2.1) and start typing right away: `1.4 FS`. Press Enter. That means: the predecessor is task 1.4, Set out the extension, with a finish-start relationship. Always put a space between the number and the type: without the space the app does not recognise the input. If you press Enter first, a search box opens in which you click the task and confirm with Enter; that works too, but here you simply type. Enter takes you to the cell below, so you can keep typing:',
+          'In that column, click the cell of **Excavate foundation trench** (2.1) and start typing right away: `1.4 FS`. Press Enter. That means: the predecessor is task 1.4, Set out the extension, with a finish-start relationship. You may leave out the space between the number and the type (`1.4FS`); the cell always shows it with the space. If you press Enter first, a search box opens in which you click the task and confirm with Enter; that works too, but here you simply type. Enter takes you to the cell below, so you can keep typing:',
           '- 2.1 Excavate foundation trench: `1.4 FS`\n- 2.2 Foundation formwork and reinforcement: `2.1 FS`\n- 2.3 Reinforcement inspection: `2.2 FS`\n- 2.4 Pour foundation: `2.3 FS`',
         ],
         explain: [
@@ -1253,7 +1204,7 @@ const TEXT_2 = {
         title: 'Waiting time: a lag',
         task: [
           'Concrete has to cure before the bricklayer can build on it. In the Predecessors column, click the cell of **Foundation brickwork** (2.5) and type `2.4 FS+3`. Press Enter. The `+3` is the **lag**: three working days of waiting time after the predecessor finishes.',
-          'A lag counts in working days by default. Concrete also cures over the weekend; if you want that to count, you type `2.4 FS+3ed` (calendar days), see [Relations and lag](docs://uitleg-relaties). Here we stick to working days.',
+          'A lag counts in working days by default. Concrete also cures over the weekend; if you want that to count, you type `2.4 FS+3ed` (calendar days), see [Adding relations](docs://howto-relaties-leggen). Here we stick to working days.',
           'Then press F5, or click *Table › Schedule › Calculate*.',
         ],
         explain: [
@@ -1303,7 +1254,7 @@ const TEXT_2 = {
           'Test the float of the outer leaf. In the **Duration** column, click its cell, type `9` and press Enter. Then press F5, or click *Table › Schedule › Calculate*.',
         ],
         explain: [
-          'The outer leaf had 2 working days of float: 7 and 8 July. The roof (Build inner cavity leaf 5 working days, Place roof elements 1 and Apply roofing 2, together 8) takes 2 working days longer than the outer leaf (6), and the window frames wait for both. That is why the lightning bolt was at `3.4 FS`: the relationship with the roof is **driving**. Painting had 6 working days of float, because it only has to be finished when Snagging and cleaning starts, and that waits for the tiling. So float says nothing about how important a task is, only how much time is left. More on that: [Critical path and float](docs://uitleg-kritiek-pad).',
+          'The outer leaf had 2 working days of float: 7 and 8 July. The roof (Build inner cavity leaf 5 working days, Place roof elements 1 and Apply roofing 2, together 8) takes 2 working days longer than the outer leaf (6), and the window frames wait for both. That is why the lightning bolt was at `3.4 FS`: the relationship with the roof is **driving**. Painting had 6 working days of float, because it only has to be finished when Snagging and cleaning starts, and that waits for the tiling. So float says nothing about how important a task is, only how much time is left. What the Critical and Total float columns show exactly is in [Table columns](docs://ref-tabelkolommen).',
           'With 9 working days the outer leaf is finished on Friday 9 July: 3 working days of overrun against 2 working days of float. The handover moves a working day, to Monday 9 August. The status bar shows *End: 09-08-2027* and *Critical path: 19 tasks, 46 work days*. Now the lightning bolt is at `3.2 FS`: the outer leaf has become the driving predecessor and the critical path runs through it. The inner leaf, the roof elements and the roofing have 1 working day of float. That is why you recalculate after every change.',
         ],
       },
@@ -1317,7 +1268,7 @@ const TEXT_2 = {
           'This is the result of tutorial 2, and the starting point of tutorial 3: in that one the construction holiday and two date agreements are added.',
         ],
         panelOnly: [
-          'Want to compare your result? [Open the end result of this tutorial](project://projects/en/na-tut-2.ifc). You can read more about the rules in [Relations and lag](docs://uitleg-relaties) and [Critical path and float](docs://uitleg-kritiek-pad). How to do it in your own project is in [Adding relations](docs://howto-relaties-leggen). Every column of the table, including Predecessors, is in [Table columns](docs://ref-tabelkolommen).',
+          'Want to compare your result? [Open the end result of this tutorial](project://projects/en/na-tut-2.ifc). How to add relationships and lag in your own project is in [Adding relations](docs://howto-relaties-leggen). How the app decides what is critical and how it calculates float is in [Calculation options and conventions](docs://ref-rekenopties-en-conventies). Every column of the table, including Predecessors, is in [Table columns](docs://ref-tabelkolommen).',
         ],
       },
     },
@@ -1345,7 +1296,7 @@ const TEXT_3 = {
       '- **Een constraint is een datumgrens op één taak, naast de relaties.** Start niet eerder dan 14 juli hield de kozijnen 3 werkdagen tegen. Alles erna schoof mee: de oplevering ging van 27 augustus naar 1 september.',
       '- **Een constraint legt het kritieke pad soms opnieuw neer.** Het begon bij de kozijnen, en de taken ervoor kregen 3 werkdagen speling omdat het werk toch op de kozijnen moest wachten.',
       '- **Een deadline bewaakt en duwt niets.** Met 10 september haalde de oplevering hem met 7 werkdagen marge. Met 27 augustus bleef de oplevering staan op 1 september, en meldde de app dat je 3 werkdagen te laat bent.',
-      'Wil je je resultaat vergelijken? [Open het eindresultaat van deze tutorial](project://projects/nl/na-tut-3.ifc). De regels achter deze tutorial staan in [Kalenders en werkdagen](docs://uitleg-kalenders) en [Constraints en deadlines](docs://uitleg-constraints). Hoe je het in je eigen project doet, lees je in [Feestdagen en bouwvak genereren](docs://howto-feestdagen-genereren) en [Een constraint of deadline zetten](docs://howto-constraint-deadline-zetten). Elk veld van het venster Kalenders en van het paneel Eigenschappen staat in [Kalendervensters](docs://ref-kalenders) en [Taakdialoog en eigenschappenpaneel](docs://ref-taak-eigenschappen).',
+      'Wil je je resultaat vergelijken? [Open het eindresultaat van deze tutorial](project://projects/nl/na-tut-3.ifc). Hoe je het in je eigen project doet, lees je in [Feestdagen en bouwvak genereren](docs://howto-feestdagen-genereren) en [Een constraint of deadline zetten](docs://howto-constraint-deadline-zetten). Elk veld van het venster Kalenders en van het paneel Eigenschappen staat in [Kalendervensters](docs://ref-kalenders) en [Taakdialoog en eigenschappenpaneel](docs://ref-taak-eigenschappen).',
     ],
     steps: {
       startpunt: {
@@ -1368,7 +1319,7 @@ const TEXT_3 = {
         explain: [
           'In de Gantt is een grijs blok bijgekomen: *Bouwvak (Midden)*, van maandag 2 tot en met vrijdag 20 augustus 2027. Drie weken zonder werkdagen. Zie je het blok niet, klik dan op *Beeld › Tijdschaal › Passend maken op project*. Toepassen heeft de planning meteen opnieuw doorgerekend, dus de melding Verouderd blijft weg.',
           'De statusbalk zegt nu *Einde: 27-08-2027*: de oplevering staat drie weken later dan eerst. Het aantal werkdagen is hetzelfde gebleven, *Kritiek pad: 21 taken, 45 werkdagen*, want de bouwvak telt niet als werkdag.',
-          'Waarom schuift de oplevering precies drie weken op, terwijl het meeste werk vóór de bouwvak valt? Kijk naar Tegelwerk. Dat wacht vijf werkdagen op de dekvloer, die maandag 26 juli klaar is. Dinsdag 27 tot en met vrijdag 30 juli zijn vier van die vijf wachtdagen. De vijfde zou maandag 2 augustus zijn, maar dat is bouwvak: die dag telt niet. De tegelzetter begint daarom pas op dinsdag 24 augustus in plaats van dinsdag 3 augustus, en alles daarna schuift mee. Het schilderwerk valt vóór de bouwvak en verandert niet. Een lag in werkdagen slaat de bouwvak over, ook als het om droogtijd gaat die in werkelijkheid doorloopt. Met `5ed` droogt de dekvloer ook in het weekend, maar de tegelzetter werkt in de bouwvak niet: het tegelwerk begint dan op maandag 23 augustus, één dag eerder (zie [Relaties en lag](docs://uitleg-relaties)).',
+          'Waarom schuift de oplevering precies drie weken op, terwijl het meeste werk vóór de bouwvak valt? Kijk naar Tegelwerk. Dat wacht vijf werkdagen op de dekvloer, die maandag 26 juli klaar is. Dinsdag 27 tot en met vrijdag 30 juli zijn vier van die vijf wachtdagen. De vijfde zou maandag 2 augustus zijn, maar dat is bouwvak: die dag telt niet. De tegelzetter begint daarom pas op dinsdag 24 augustus in plaats van dinsdag 3 augustus, en alles daarna schuift mee. Het schilderwerk valt vóór de bouwvak en verandert niet. Een lag in werkdagen slaat de bouwvak over, ook als het om droogtijd gaat die in werkelijkheid doorloopt. Met `5ed` droogt de dekvloer ook in het weekend, maar de tegelzetter werkt in de bouwvak niet: het tegelwerk begint dan op maandag 23 augustus, één dag eerder (zie [Relaties leggen](docs://howto-relaties-leggen)).',
         ],
       },
       constraint: {
@@ -1423,7 +1374,7 @@ const TEXT_3 = {
           'Dit is het resultaat van tutorial 3: een planning met de bouwvak in de kalender, een constraint op de kozijnen en een deadline op de oplevering.',
         ],
         panelOnly: [
-          'Wil je je resultaat vergelijken? [Open het eindresultaat van deze tutorial](project://projects/nl/na-tut-3.ifc). Meer over de regels lees je in [Kalenders en werkdagen](docs://uitleg-kalenders) en [Constraints en deadlines](docs://uitleg-constraints). Hoe je het in je eigen project doet, lees je in [Feestdagen en bouwvak genereren](docs://howto-feestdagen-genereren) en [Een constraint of deadline zetten](docs://howto-constraint-deadline-zetten). Elk veld van het venster Kalenders en van het paneel Eigenschappen staat in [Kalendervensters](docs://ref-kalenders) en [Taakdialoog en eigenschappenpaneel](docs://ref-taak-eigenschappen).',
+          'Wil je je resultaat vergelijken? [Open het eindresultaat van deze tutorial](project://projects/nl/na-tut-3.ifc). Hoe je het in je eigen project doet, lees je in [Feestdagen en bouwvak genereren](docs://howto-feestdagen-genereren) en [Een constraint of deadline zetten](docs://howto-constraint-deadline-zetten). Elk veld van het venster Kalenders en van het paneel Eigenschappen staat in [Kalendervensters](docs://ref-kalenders) en [Taakdialoog en eigenschappenpaneel](docs://ref-taak-eigenschappen).',
         ],
       },
     },
@@ -1446,7 +1397,7 @@ const TEXT_3 = {
       '- **A constraint is a date limit on one task, next to the relationships.** Start no earlier than 14 July held the window frames back by 3 working days. Everything after them moved along: the handover went from 27 August to 1 September.',
       '- **A constraint sometimes lays the critical path down anew.** It started at the window frames, and the tasks before them got 3 working days of float because the work had to wait for the frames anyway.',
       '- **A deadline guards and pushes nothing.** With 10 September the handover met it with 7 working days to spare. With 27 August the handover stayed on 1 September, and the app reported that you are 3 working days late.',
-      'Want to compare your result? [Open the end result of this tutorial](project://projects/en/na-tut-3.ifc). The rules behind this tutorial are in [Calendars and working days](docs://uitleg-kalenders) and [Constraints and deadlines](docs://uitleg-constraints). How to do it in your own project is in [Generating holidays and the construction holiday](docs://howto-feestdagen-genereren) and [Setting a constraint or deadline](docs://howto-constraint-deadline-zetten). Every field of the Calendars window and of the Properties panel is in [Calendar windows](docs://ref-kalenders) and [Task dialog and properties panel](docs://ref-taak-eigenschappen).',
+      'Want to compare your result? [Open the end result of this tutorial](project://projects/en/na-tut-3.ifc). How to do it in your own project is in [Generating holidays and the construction holiday](docs://howto-feestdagen-genereren) and [Setting a constraint or deadline](docs://howto-constraint-deadline-zetten). Every field of the Calendars window and of the Properties panel is in [Calendar windows](docs://ref-kalenders) and [Task dialog and properties panel](docs://ref-taak-eigenschappen).',
     ],
     steps: {
       startpunt: {
@@ -1469,7 +1420,7 @@ const TEXT_3 = {
         explain: [
           'A grey block has appeared in the Gantt: *Bouwvak (Midden)* (the app uses the Dutch name), from Monday 2 to Friday 20 August 2027. Three weeks without working days. If you cannot see the block, click *View › Time Scale › Fit to project*. Apply has recalculated the schedule straight away, so the Out of date message stays away.',
           'The status bar now says *End: 27-08-2027*: the handover is three weeks later than before. The number of work days is the same, *Critical path: 21 tasks, 45 work days*, because the construction holiday does not count as a working day.',
-          'Why does the handover move by exactly three weeks, when most of the work falls before the construction holiday? Look at Tiling. It waits five working days for the screed, which is finished on Monday 26 July. Tuesday 27 to Friday 30 July are four of those five waiting days. The fifth would be Monday 2 August, but that is construction holiday: that day does not count. So the tiler starts on Tuesday 24 August instead of Tuesday 3 August, and everything after that moves along. The painting falls before the construction holiday and does not change. A lag in working days skips the construction holiday, even when it is drying time that carries on in reality. With `5ed` the screed also dries over the weekend, but the tiler does not work during the construction holiday: tiling then starts on Monday 23 August, one day earlier (see [Relations and lag](docs://uitleg-relaties)).',
+          'Why does the handover move by exactly three weeks, when most of the work falls before the construction holiday? Look at Tiling. It waits five working days for the screed, which is finished on Monday 26 July. Tuesday 27 to Friday 30 July are four of those five waiting days. The fifth would be Monday 2 August, but that is construction holiday: that day does not count. So the tiler starts on Tuesday 24 August instead of Tuesday 3 August, and everything after that moves along. The painting falls before the construction holiday and does not change. A lag in working days skips the construction holiday, even when it is drying time that carries on in reality. With `5ed` the screed also dries over the weekend, but the tiler does not work during the construction holiday: tiling then starts on Monday 23 August, one day earlier (see [Adding relations](docs://howto-relaties-leggen)).',
         ],
       },
       constraint: {
@@ -1524,7 +1475,7 @@ const TEXT_3 = {
           'This is the result of tutorial 3: a schedule with the construction holiday in the calendar, a constraint on the window frames and a deadline on the handover.',
         ],
         panelOnly: [
-          'Want to compare your result? [Open the end result of this tutorial](project://projects/en/na-tut-3.ifc). You can read more about the rules in [Calendars and working days](docs://uitleg-kalenders) and [Constraints and deadlines](docs://uitleg-constraints). How to do it in your own project is in [Generating holidays and the construction holiday](docs://howto-feestdagen-genereren) and [Setting a constraint or deadline](docs://howto-constraint-deadline-zetten). Every field of the Calendars window and of the Properties panel is in [Calendar windows](docs://ref-kalenders) and [Task dialog and properties panel](docs://ref-taak-eigenschappen).',
+          'Want to compare your result? [Open the end result of this tutorial](project://projects/en/na-tut-3.ifc). How to do it in your own project is in [Generating holidays and the construction holiday](docs://howto-feestdagen-genereren) and [Setting a constraint or deadline](docs://howto-constraint-deadline-zetten). Every field of the Calendars window and of the Properties panel is in [Calendar windows](docs://ref-kalenders) and [Task dialog and properties panel](docs://ref-taak-eigenschappen).',
         ],
       },
     },
@@ -1540,19 +1491,19 @@ const TEXT_4 = {
     intro: [
       '# Plannen in uren',
       '## Wat je bouwt',
-      'Tot nu toe telde elke taak in hele werkdagen. Dat is te grof voor drie klussen: de betonstort is in zes uur klaar en de mobiele kraan legt de kanaalplaten in vijf uur en de dakelementen in zes uur. In deze tutorial zet je urenplanning aan en plan je die drie taken in uren. Daarna reken je en zie je hoe de app dagen en uren door elkaar rekent.',
-      'Aan het eind hebben de drie taken een kloktijd en blijft de oplevering op woensdag 1 september 2027 staan. Je hebt gezien waarom een dagtaak nooit midden op een dag begint en wat er gebeurt met de uren die daardoor ongebruikt blijven.',
+      'Tot nu toe telde elke taak in hele werkdagen. Dat is te grof voor drie klussen: de betonstort is in zes uur klaar en de mobiele kraan legt de kanaalplaten in vijf uur en de dakelementen in zes uur. In deze tutorial plan je die drie taken in uren; daar hoef je niets voor aan te zetten. Daarna reken je en zie je hoe de app dagen en uren door elkaar rekent.',
+      'Aan het eind hebben de drie taken een kloktijd en blijft de oplevering op woensdag 1 september 2027 staan. Je hebt gezien dat een dagtaak begint op het moment dat de taak ervoor klaar is, ook midden op een dag, en dat de uren die je bespaart speling worden.',
       '## Uitgangspunt',
       'Je hebt tutorial 3 afgerond: de planning met de bouwvak, de constraint op de kozijnen en de deadline op de oplevering, berekend, met de oplevering op woensdag 1 september 2027. Heb je dat niet, [open dan het resultaat van tutorial 3](project://projects/nl/na-tut-3.ifc).',
-      'Wil je de stappen in de app zelf doorlopen, klik dan in het lint op *Start › Tutorials › Tutorial 4*. Rechtsonder verschijnt een paneel met steeds één opdracht. Het paneel ziet zelf wanneer je een stap hebt gedaan en vertelt dan wat je ziet. Met **Toon mij** zet het paneel de stap voor je klaar. Alleen de instelling Urenplanning kan het paneel niet voor je aanzetten: dat doe je zelf in de tweede stap. **Opnieuw** in de stap *De betonstort: 6 uur* laadt het resultaat van tutorial 3 opnieuw.',
+      'Wil je de stappen in de app zelf doorlopen, klik dan in het lint op *Start › Tutorials › Tutorial 4*. Rechtsonder verschijnt een paneel met steeds één opdracht. Het paneel ziet zelf wanneer je een stap hebt gedaan en vertelt dan wat je ziet. Met **Toon mij** zet het paneel de stap voor je klaar. **Opnieuw** in de stap *De betonstort: 6 uur* laadt het resultaat van tutorial 3 opnieuw.',
     ],
     outro: [
       '## Wat je hebt geleerd',
-      '- **Urenplanning is een instelling van de app, de eenheid hoort bij de taak.** Je zette hem één keer aan en koos daarna per taak: drie taken in uren (6h, 5h en 6h), de rest in dagen. Dat is een gemengde planning. Je gebruikt uren alleen waar een dag te grof is; voor al het andere zijn dagen overzichtelijker.',
-      '- **Een urentaak telt werkminuten door de werktijdblokken heen.** De stort van 6 uur liep van 07:00 tot 14:00 met de pauze ertussen. Twaalf uur kraan liep door in de volgende dag, van dinsdag 07:00 tot woensdag 11:00.',
-      '- **Een dagtaak begint nooit midden op een dag.** Dakbedekking begon op de eerstvolgende werkdag na de dakelementen en niet om 14:00: woensdag 7 juli bij 6 uur kraan, donderdag 8 juli bij 12 uur.',
-      '- **Wat een dagtaak niet kan gebruiken, wordt speling.** De 2 uur van de middag na de stort, een kwart dag, werden speling: 3,25 dagen in plaats van 3. Bij 12 uur kraan kromp de speling van het dak met een dag, van 3 naar 2 werkdagen. De oplevering schuift pas als een keten geen speling meer heeft.',
-      'Wil je je resultaat vergelijken? [Open het eindresultaat van deze tutorial](project://projects/nl/na-tut-4.ifc). De regels achter deze tutorial staan in [Dagen en uren](docs://uitleg-dagen-en-uren). Hoe je het in je eigen project doet, lees je in [Urenplanning aanzetten](docs://howto-urenplanning-aanzetten). Wat de instelling Urenplanning inschakelen nog meer verandert, staat in [App-instellingen](docs://ref-instellingen).',
+      '- **De eenheid hoort bij de taak.** Je hoefde niets aan te zetten: je typte bij drie taken een duur in uren (6u, 5u en 6u) en liet de rest in dagen. Dat is een gemengde planning. Je gebruikt uren alleen waar een dag te grof is; voor al het andere zijn dagen overzichtelijker.',
+      '- **Een urentaak telt werkminuten door de werktijdblokken heen.** De stort van 6 uur liep van 07:00 tot 14:00 met de pauze ertussen. Twaalf uur kraan liep door in de volgende dag, van maandag 10:00 tot dinsdag 15:00.',
+      '- **Een dagtaak begint waar de taak ervoor ophoudt, ook midden op een dag.** Dakbedekking begon op het moment dat de dakelementen klaar waren: dinsdag 6 juli om 08:00 bij 6 uur kraan, om 15:00 bij 12 uur.',
+      '- **Elk uur dat je bespaart, wordt speling.** De drie urentaken zijn samen 7 uur korter dan drie hele dagen, dus de keten van Start bouw tot Dakbedekking aanbrengen is 7 uur, 0,875 dag, eerder klaar: 3,88 dagen speling in plaats van 3. Bij 12 uur kraan kromp die speling met 6 uur, 0,75 dag, tot 3,13. De oplevering schuift pas als een keten geen speling meer heeft.',
+      'Wil je je resultaat vergelijken? [Open het eindresultaat van deze tutorial](project://projects/nl/na-tut-4.ifc). De regels achter deze tutorial, en hoe je het in je eigen project doet, lees je in [Een taak in uren plannen](docs://howto-taak-in-uren-plannen).',
     ],
     steps: {
       startpunt: {
@@ -1562,46 +1513,35 @@ const TEXT_4 = {
         ],
         explain: [
           'De statusbalk zegt *Einde: 01-09-2027* en *Kritiek pad: 8 taken, 48 werkdagen*. Achter elke duur in de takenlijst staat een *d* van dag: 2d, 3d, 1d. Alles telt in hele werkdagen.',
-          'Voor drie klussen is dat te grof. De betonstort is in zes uur klaar. De mobiele kraan legt de kanaalplaten van de vloer in vijf uur en de dakelementen in zes uur. Als hele dagen telt de planning daar respectievelijk 2, 3 en 2 uur te veel. Daarom plan je ze in uren. Dat kan alleen als urenplanning aan staat; dat doe je in de volgende stap.',
-        ],
-      },
-      urenplanning: {
-        title: 'Urenplanning aanzetten',
-        task: [
-          'Klik op *Instellingen › Project › Instellingen* en open het tabblad **Planning**. Zet onder **Urenplanning** het vinkje bij **Urenplanning inschakelen** aan en sluit het venster met **Sluiten**.',
-          '(Staat het vinkje al aan, dan is deze stap meteen klaar. Gaat het paneel dan niet verder, zet het vinkje uit en weer aan.)',
-        ],
-        explain: [
-          'Onder **Urenplanning** staat nu een tweede vinkje: **Gemengde dag/uur-planning toestaan**, standaard aan. Daarmee kies je per taak of hij in dagen of in uren telt, en staan dagtaken en urentaken in één planning naast elkaar. Zo plan je zo meteen drie taken in uren en laat je de rest in dagen.',
-          'Zolang urenplanning uit staat, werkt de app volledig in dagen en neemt hij een duur in uren niet over: typ je `6h` in het veld Duur, dan meldt het veld *Schakel urenplanning in om deze urentaak te bewerken.* Het is een instelling van de app, niet van dit project: je zet hem één keer aan. Onder *Beeld › Tijdschaal* kun je nu ook de schaal **Uur** kiezen.',
+          'Voor drie klussen is dat te grof. De betonstort is in zes uur klaar. De mobiele kraan legt de kanaalplaten van de vloer in vijf uur en de dakelementen in zes uur. Als hele dagen telt de planning daar respectievelijk 2, 3 en 2 uur te veel. Daarom plan je ze in uren. Daar is geen instelling voor nodig: je typt de duur gewoon in uren in het veld Duur.',
         ],
       },
       stort: {
         title: 'De betonstort: 6 uur',
         task: [
-          'Klik in de takenlijst op **Fundering storten** (2.4). Dubbelklik in het paneel *Eigenschappen* (scroll zo nodig omlaag) in het veld **Duur**, zodat de 1 geselecteerd is, typ `6h` en druk op Enter. De h staat voor uur (*hour*).',
+          'Klik in de takenlijst op **Fundering storten** (2.4). Dubbelklik in het paneel *Eigenschappen* (scroll zo nodig omlaag) in het veld **Duur**, zodat de 1 geselecteerd is, typ `6u` en druk op Enter. De u staat voor uur; `6h` werkt ook.',
         ],
         explain: [
-          'In de takenlijst staat bij Fundering storten nu *6h* in plaats van 1d, en in *Eigenschappen* staat naast het veld Duur de eenheid **Uren**. Onderaan in de statusbalk staat weer *Verouderd — herbereken (F5)*: een nieuwe duur verandert de datums pas als je rekent.',
+          'In de takenlijst staat bij Fundering storten nu *6u* in plaats van 1d, en in *Eigenschappen* staat naast het veld Duur de eenheid **Uren**. Onderaan in de statusbalk staat weer *Verouderd — herbereken (F5)*: een nieuwe duur verandert de datums pas als je rekent.',
           'Waarom 6 uur en niet 8? Een werkdag heeft in deze kalender 8 netto-uren: van 07:00 tot 12:00 en van 13:00 tot 16:00, met een uur pauze. Een stort van 6 uur beslaat daar 0,75 van. Als taak van 1d zou de planning de stort een hele werkdag laten bezetten.',
         ],
       },
       'kraan-vloer': {
         title: 'De kraan: 5 uur voor de kanaalplaten',
         task: [
-          'Klik op **Kanaalplaatvloer leggen** (2.6). Dubbelklik in het veld **Duur**, typ `5h` en druk op Enter. De kraan legt de kanaalplaten van de vloer in 5 uur.',
+          'Klik op **Kanaalplaatvloer leggen** (2.6). Dubbelklik in het veld **Duur**, typ `5u` en druk op Enter. De kraan legt de kanaalplaten van de vloer in 5 uur.',
         ],
         explain: [
-          'Ook hier staat nu *5h* in de takenlijst. Een kraaninzet in uren is precies waar urenplanning voor dient: een kraan huur je per uur en niet per dag, en 5 uur is een ochtend. De rest van de taken blijft in dagen. Er is nog niets herberekend.',
+          'Ook hier staat nu *5u* in de takenlijst. Een kraaninzet is precies waar plannen in uren voor dient: een kraan huur je per uur en niet per dag, en 5 uur is een ochtend. De rest van de taken blijft in dagen. Er is nog niets herberekend.',
         ],
       },
       'kraan-dak': {
         title: 'De kraan: 6 uur voor de dakelementen',
         task: [
-          'Klik op **Dakelementen plaatsen** (3.3). Dubbelklik in het veld **Duur**, typ `6h` en druk op Enter.',
+          'Klik op **Dakelementen plaatsen** (3.3). Dubbelklik in het veld **Duur**, typ `6u` en druk op Enter.',
         ],
         explain: [
-          'Je hebt nu drie taken in uren: Fundering storten (6h), Kanaalplaatvloer leggen (5h) en Dakelementen plaatsen (6h). Alle andere taken staan nog in dagen. Dat is een gemengde planning. Wat de app daarmee doet, zie je als je rekent.',
+          'Je hebt nu drie taken in uren: Fundering storten (6u), Kanaalplaatvloer leggen (5u) en Dakelementen plaatsen (6u). Alle andere taken staan nog in dagen. Dat is een gemengde planning. Wat de app daarmee doet, zie je als je rekent.',
         ],
       },
       berekenen: {
@@ -1611,33 +1551,33 @@ const TEXT_4 = {
           'Ga daarna naar het tabblad **Tabel**. De kolommen **Start** en **Einde** zijn te smal voor een kloktijd. Sleep de rechterrand van beide kolomkoppen ongeveer 40 pixels naar rechts.',
         ],
         explain: [
-          'De drie urentaken hebben nu een kloktijd. Fundering storten loopt op vrijdag 18 juni van 07:00 tot 14:00: 5 uur in de ochtend en 1 uur na de pauze van 12:00 tot 13:00. Kanaalplaatvloer leggen staat op maandag 28 juni van 07:00 tot 12:00 en Dakelementen plaatsen op dinsdag 6 juli van 07:00 tot 14:00.',
+          'De drie urentaken hebben nu een kloktijd. Fundering storten loopt op vrijdag 18 juni van 07:00 tot 14:00: 5 uur in de ochtend en 1 uur na de pauze van 12:00 tot 13:00. Kanaalplaatvloer leggen loopt van vrijdag 25 juni 14:00 tot maandag 28 juni 10:00 en Dakelementen plaatsen van maandag 5 juli 10:00 tot dinsdag 6 juli 08:00. Ook de dagtaken ertussen hebben nu een kloktijd: Funderingsmetselwerk begint woensdag 23 juni om 14:00, drie werkdagen na het einde van de stort. Een dagtaak begint op het moment dat de taak ervoor klaar is, ook midden op een dag. Wil je de uren in de Gantt zien, kies dan onder *Beeld › Tijdschaal* de schaal **Uur**.',
           'De oplevering is niet verschoven: de statusbalk zegt nog steeds *Einde: 01-09-2027* en *Kritiek pad: 8 taken, 48 werkdagen*. Geen van de drie urentaken ligt op het kritieke pad, dus de uren raken de einddatum niet.',
-          'Kijk in de kolom **Totale speling** (kop *Tot…*): 3,25d bij de stort en de dakelementen en 3,38d bij de vloer (3,375). De dagtaken eromheen hebben 3 dagen speling. Het verschil zijn de uren die de dagtaak erna niet kan gebruiken. Een dagtaak begint nooit midden op een dag, dus de stort die om 14:00 klaar is, laat de laatste 2 uur van die werkdag liggen: een kwart dag, de 0,25. De vloer is al om 12:00 klaar. De 3 uur van 13:00 tot 16:00 zijn 0,375 dag.',
+          'Kijk in de kolom **Totale speling** (kop *Tot…*): 3,88d bij de drie urentaken, en ook bij de dagtaken in dezelfde keten, van Start bouw tot Dakbedekking aanbrengen. Na tutorial 3 was dat 3 dagen. De drie urentaken zijn samen 7 uur korter dan drie hele dagen: 2 uur bij de stort, 3 bij de vloer en 2 bij de dakelementen. Omdat elke taak erna meteen begint, is de hele keten 7 uur eerder klaar: Dakbedekking aanbrengen eindigt donderdag 8 juli om 08:00 in plaats van 16:00. 7 uur is 0,875 dag, dus 3,875 dagen speling; de tabel rondt dat af op 3,88.',
         ],
       },
       'langere-kraan': {
         title: 'Wat als de kraan langer nodig is?',
         task: [
-          'Het dak komt toch in twee ritten en de kraan is 12 uur nodig. Klik op **Dakelementen plaatsen** (3.3), dubbelklik in het paneel *Eigenschappen* in het veld **Duur**, typ `12h`, druk op Enter en druk op F5.',
+          'Het dak komt toch in twee ritten en de kraan is 12 uur nodig. Klik op **Dakelementen plaatsen** (3.3), dubbelklik in het paneel *Eigenschappen* in het veld **Duur**, typ `12u`, druk op Enter en druk op F5.',
         ],
         explain: [
-          'Een werkdag heeft 8 uur, dus 12 uur past niet in één dag. Dakelementen plaatsen loopt nu van dinsdag 6 juli 07:00 tot woensdag 7 juli 11:00: 8 uur op dinsdag en 4 uur op woensdag.',
-          'Dakbedekking aanbrengen is een dagtaak. Die begint niet midden op woensdag, maar op de eerstvolgende werkdag: donderdag 8 juli, een dag later dan eerst, en loopt tot vrijdag 9 juli. De rest van woensdag, 4 netto-uren, kan geen dagtaak gebruiken en komt terug als speling: Dakelementen plaatsen heeft nu 2,5 dagen speling in plaats van 3,25.',
-          'De oplevering schuift niet: de statusbalk zegt nog steeds *Einde: 01-09-2027* en *Kritiek pad: 8 taken, 48 werkdagen*. Wel is de speling van het dak kleiner geworden: het binnenspouwblad en de dakbedekking hebben 2 werkdagen speling in plaats van 3.',
+          'Een werkdag heeft 8 uur, dus 12 uur past niet in één dag. Dakelementen plaatsen loopt nu van maandag 5 juli 10:00 tot dinsdag 6 juli 15:00: 5 uur op maandag en 7 uur op dinsdag.',
+          'Dakbedekking aanbrengen is een dagtaak van 2 dagen. Die begint op het moment dat de dakelementen klaar zijn, dinsdag 6 juli om 15:00, zes werkuren later dan eerst, en loopt tot donderdag 8 juli 15:00. Die 6 extra kraanuren zijn 0,75 dag en gaan van de speling af: Dakelementen plaatsen heeft nu 3,13 dagen speling in plaats van 3,88.',
+          'De oplevering schuift niet: de statusbalk zegt nog steeds *Einde: 01-09-2027* en *Kritiek pad: 8 taken, 48 werkdagen*. Wel is de speling van de keten kleiner geworden: ook het binnenspouwblad en de dakbedekking hebben nu 3,13 dagen speling in plaats van 3,88.',
         ],
       },
       terugzetten: {
         title: 'Terug naar 6 uur',
         task: [
-          'Dubbelklik in het veld **Duur** van Dakelementen plaatsen, typ `6h`, druk op Enter en druk op F5.',
+          'Dubbelklik in het veld **Duur** van Dakelementen plaatsen, typ `6u`, druk op Enter en druk op F5.',
         ],
         explain: [
-          'Alles staat weer zoals na het eerste rekenen: Dakelementen plaatsen op dinsdag 6 juli van 07:00 tot 14:00 met 3,25 dagen speling, Dakbedekking weer vanaf woensdag 7 juli, *Einde: 01-09-2027* en *Kritiek pad: 8 taken, 48 werkdagen*.',
+          'Alles staat weer zoals na het eerste rekenen: Dakelementen plaatsen van maandag 5 juli 10:00 tot dinsdag 6 juli 08:00 met 3,88 dagen speling, Dakbedekking weer vanaf dinsdag 6 juli 08:00, *Einde: 01-09-2027* en *Kritiek pad: 8 taken, 48 werkdagen*.',
           'Dit is het resultaat van tutorial 4 en het beginpunt van tutorial 5: daarin komen de kraan, de ploeg en de andere resources erbij.',
         ],
         panelOnly: [
-          'Wil je je resultaat vergelijken? [Open het eindresultaat van deze tutorial](project://projects/nl/na-tut-4.ifc). Meer over de regels lees je in [Dagen en uren](docs://uitleg-dagen-en-uren). Hoe je het in je eigen project doet, lees je in [Urenplanning aanzetten](docs://howto-urenplanning-aanzetten). Wat de instelling Urenplanning inschakelen nog meer verandert, staat in [App-instellingen](docs://ref-instellingen).',
+          'Wil je je resultaat vergelijken? [Open het eindresultaat van deze tutorial](project://projects/nl/na-tut-4.ifc). Meer over de regels, en hoe je het in je eigen project doet, lees je in [Een taak in uren plannen](docs://howto-taak-in-uren-plannen).',
         ],
       },
     },
@@ -1648,19 +1588,19 @@ const TEXT_4 = {
     intro: [
       '# Planning in hours',
       '## What you build',
-      'So far every task has counted in whole working days. That is too coarse for three jobs: the concrete pour is done in six hours, and the mobile crane places the hollow-core slabs in five hours and the roof elements in six. In this tutorial you turn on hour planning and plan those three tasks in hours. Then you calculate and see how the app mixes days and hours.',
-      'At the end the three tasks have a clock time and the handover stays on Wednesday 1 September 2027. You have seen why a day task never starts in the middle of a day and what happens to the hours that are left unused because of that.',
+      'So far every task has counted in whole working days. That is too coarse for three jobs: the concrete pour is done in six hours, and the mobile crane places the hollow-core slabs in five hours and the roof elements in six. In this tutorial you plan those three tasks in hours; you do not need to turn anything on for that. Then you calculate and see how the app mixes days and hours.',
+      'At the end the three tasks have a clock time and the handover stays on Wednesday 1 September 2027. You have seen that a day task starts the moment the task before it is finished, even in the middle of a day, and that the hours you save become float.',
       '## Starting point',
       'You have finished tutorial 3: the schedule with the construction holiday, the constraint on the window frames and the deadline on the handover, calculated, with the handover on Wednesday 1 September 2027. If you have not, [open the result of tutorial 3](project://projects/en/na-tut-3.ifc).',
-      'To walk through the steps in the app itself, click *Home › Tutorials › Tutorial 4* on the ribbon. A panel appears at the bottom right with one instruction at a time. The panel notices when you have done a step and then tells you what you see. **Show me** sets the step up for you. Only the Hour planning setting cannot be turned on by the panel: you do that yourself in the second step. **Start over** in the step *The concrete pour: 6 hours* reloads the result of tutorial 3.',
+      'To walk through the steps in the app itself, click *Home › Tutorials › Tutorial 4* on the ribbon. A panel appears at the bottom right with one instruction at a time. The panel notices when you have done a step and then tells you what you see. **Show me** sets the step up for you. **Start over** in the step *The concrete pour: 6 hours* reloads the result of tutorial 3.',
     ],
     outro: [
       '## What you have learned',
-      '- **Hour planning is a setting of the app, the unit belongs to the task.** You turned it on once and then chose per task: three tasks in hours (6h, 5h and 6h), the rest in days. That is a mixed schedule. You use hours only where a day is too coarse; for everything else days are clearer.',
-      '- **An hour task counts working minutes through the working-time blocks.** The 6-hour pour ran from 07:00 to 14:00 with the break in between. Twelve hours of crane carried on into the next day, from Tuesday 07:00 to Wednesday 11:00.',
-      '- **A day task never starts in the middle of a day.** Applying the roofing started on the first working day after the roof elements and not at 14:00: Wednesday 7 July with 6 hours of crane, Thursday 8 July with 12 hours.',
-      '- **What a day task cannot use becomes float.** The 2 hours of the afternoon after the pour, a quarter of a day, became float: 3.25 days instead of 3. With 12 hours of crane the float of the roof shrank by a day, from 3 to 2 working days. The handover only moves when a chain has no float left.',
-      'Want to compare your result? [Open the end result of this tutorial](project://projects/en/na-tut-4.ifc). The rules behind this tutorial are in [Days and hours](docs://uitleg-dagen-en-uren). How to do it in your own project is in [Turning on hour planning](docs://howto-urenplanning-aanzetten). What else the setting Enable hour planning changes is in [App settings](docs://ref-instellingen).',
+      '- **The unit belongs to the task.** You did not have to turn anything on: you typed a duration in hours for three tasks (6h, 5h and 6h) and left the rest in days. That is a mixed schedule. You use hours only where a day is too coarse; for everything else days are clearer.',
+      '- **An hour task counts working minutes through the working-time blocks.** The 6-hour pour ran from 07:00 to 14:00 with the break in between. Twelve hours of crane carried on into the next day, from Monday 10:00 to Tuesday 15:00.',
+      '- **A day task starts where the task before it stops, even in the middle of a day.** Applying the roofing started the moment the roof elements were finished: Tuesday 6 July at 08:00 with 6 hours of crane, at 15:00 with 12 hours.',
+      '- **Every hour you save becomes float.** Together the three hour tasks are 7 hours shorter than three whole days, so the chain from Start of construction to Apply roofing finishes 7 hours, 0.875 of a day, earlier: 3.88 days of float instead of 3. With 12 hours of crane that float shrank by 6 hours, 0.75 of a day, to 3.13. The handover only moves when a chain has no float left.',
+      'Want to compare your result? [Open the end result of this tutorial](project://projects/en/na-tut-4.ifc). The rules behind this tutorial, and how to do it in your own project, are in [Plan a task in hours](docs://howto-taak-in-uren-plannen).',
     ],
     steps: {
       startpunt: {
@@ -1670,18 +1610,7 @@ const TEXT_4 = {
         ],
         explain: [
           'The status bar says *End: 01-09-2027* and *Critical path: 8 tasks, 48 work days*. Every duration in the task list ends in a *d* for day: 2d, 3d, 1d. Everything counts in whole working days.',
-          'For three jobs that is too coarse. The concrete pour is done in six hours. The mobile crane places the hollow-core slabs of the floor in five hours and the roof elements in six. Counted as whole days, the schedule counts 2, 3 and 2 hours too many for them. That is why you plan them in hours. That only works when hour planning is on; you do that in the next step.',
-        ],
-      },
-      urenplanning: {
-        title: 'Turning on hour planning',
-        task: [
-          'Click *Settings › Project › Settings* and open the **Planning** tab. Under **Hour planning**, tick **Enable hour planning** and close the window with **Close**.',
-          '(If the box is already ticked, this step is done straight away. If the panel does not move on, untick the box and tick it again.)',
-        ],
-        explain: [
-          'Under **Hour planning** there is now a second box: **Allow mixed day/hour planning**, on by default. With it you choose per task whether it counts in days or in hours, and day tasks and hour tasks sit side by side in one schedule. That is how you plan three tasks in hours in a moment and leave the rest in days.',
-          'As long as hour planning is off, the app works entirely in days and does not accept a duration in hours: type `6h` in the Duration field and the field says *Enable hour planning to edit this hour task.* It is a setting of the app, not of this project: you turn it on once. Under *View › Time Scale* you can now also choose the scale **Hour**.',
+          'For three jobs that is too coarse. The concrete pour is done in six hours. The mobile crane places the hollow-core slabs of the floor in five hours and the roof elements in six. Counted as whole days, the schedule counts 2, 3 and 2 hours too many for them. That is why you plan them in hours. That needs no setting: you simply type the duration in hours in the Duration field.',
         ],
       },
       stort: {
@@ -1700,7 +1629,7 @@ const TEXT_4 = {
           'Click **Lay hollow-core floor** (2.6). Double-click the **Duration** field, type `5h` and press Enter. The crane places the hollow-core slabs of the floor in 5 hours.',
         ],
         explain: [
-          'Here too the task list now says *5h*. Crane work in hours is exactly what hour planning is for: you hire a crane by the hour and not by the day, and 5 hours is a morning. The rest of the tasks stays in days. Nothing has been recalculated yet.',
+          'Here too the task list now says *5h*. Crane work is exactly what planning in hours is for: you hire a crane by the hour and not by the day, and 5 hours is a morning. The rest of the tasks stays in days. Nothing has been recalculated yet.',
         ],
       },
       'kraan-dak': {
@@ -1719,9 +1648,9 @@ const TEXT_4 = {
           'Then go to the **Table** tab. The **Start** and **Finish** columns are too narrow for a clock time. Drag the right edge of both column headers about 40 pixels to the right.',
         ],
         explain: [
-          'The three hour tasks now have a clock time. Pour foundation runs on Friday 18 June from 07:00 to 14:00: 5 hours in the morning and 1 hour after the break from 12:00 to 13:00. Lay hollow-core floor is on Monday 28 June from 07:00 to 12:00 and Place roof elements on Tuesday 6 July from 07:00 to 14:00.',
+          'The three hour tasks now have a clock time. Pour foundation runs on Friday 18 June from 07:00 to 14:00: 5 hours in the morning and 1 hour after the break from 12:00 to 13:00. Lay hollow-core floor runs from Friday 25 June 14:00 to Monday 28 June 10:00 and Place roof elements from Monday 5 July 10:00 to Tuesday 6 July 08:00. The day tasks in between now have a clock time too: Foundation brickwork starts on Wednesday 23 June at 14:00, three working days after the end of the pour. A day task starts the moment the task before it is finished, even in the middle of a day. To see the hours in the Gantt, choose the scale **Hour** under *View › Time Scale*.',
           'The handover has not moved: the status bar still says *End: 01-09-2027* and *Critical path: 8 tasks, 48 work days*. None of the three hour tasks is on the critical path, so the hours do not touch the finish date.',
-          'Look at the **Total float** column (header *Tot…*): 3.25d for the pour and the roof elements and 3.38d for the floor (3.375). The day tasks around them have 3 days of float. The difference is the hours that the day task after them cannot use. A day task never starts in the middle of a day, so the pour that is done at 14:00 leaves the last 2 hours of that working day unused: a quarter of a day, the 0.25. The floor is already done at 12:00. The 3 hours from 13:00 to 16:00 are 0.375 of a day.',
+          'Look at the **Total float** column (header *Tot…*): 3.88d for the three hour tasks, and also for the day tasks in the same chain, from Start of construction to Apply roofing. After tutorial 3 it was 3 days. Together the three hour tasks are 7 hours shorter than three whole days: 2 hours for the pour, 3 for the floor and 2 for the roof elements. Because every task after them starts straight away, the whole chain finishes 7 hours earlier: Apply roofing ends on Thursday 8 July at 08:00 instead of 16:00. 7 hours is 0.875 of a day, so 3.875 days of float; the table rounds that to 3.88.',
         ],
       },
       'langere-kraan': {
@@ -1730,9 +1659,9 @@ const TEXT_4 = {
           'The roof comes in two lifts after all and the crane is needed for 12 hours. Click **Place roof elements** (3.3), double-click the **Duration** field in the *Properties* panel, type `12h`, press Enter and press F5.',
         ],
         explain: [
-          'A working day has 8 hours, so 12 hours does not fit in one day. Place roof elements now runs from Tuesday 6 July 07:00 to Wednesday 7 July 11:00: 8 hours on Tuesday and 4 hours on Wednesday.',
-          'Apply roofing is a day task. It does not start in the middle of Wednesday, but on the first working day after: Thursday 8 July, a day later than before, and it runs until Friday 9 July. The rest of Wednesday, 4 net hours, cannot be used by a day task and comes back as float: Place roof elements now has 2.5 days of float instead of 3.25.',
-          'The handover does not move: the status bar still says *End: 01-09-2027* and *Critical path: 8 tasks, 48 work days*. The float of the roof has become smaller, though: the inner cavity leaf and the roofing have 2 working days of float instead of 3.',
+          'A working day has 8 hours, so 12 hours does not fit in one day. Place roof elements now runs from Monday 5 July 10:00 to Tuesday 6 July 15:00: 5 hours on Monday and 7 hours on Tuesday.',
+          'Apply roofing is a day task of 2 days. It starts the moment the roof elements are finished, Tuesday 6 July at 15:00, six working hours later than before, and runs until Thursday 8 July 15:00. Those 6 extra crane hours are 0.75 of a day and come off the float: Place roof elements now has 3.13 days of float instead of 3.88.',
+          'The handover does not move: the status bar still says *End: 01-09-2027* and *Critical path: 8 tasks, 48 work days*. The float of the chain has become smaller, though: the inner cavity leaf and the roofing now also have 3.13 days of float instead of 3.88.',
         ],
       },
       terugzetten: {
@@ -1741,11 +1670,11 @@ const TEXT_4 = {
           'Double-click the **Duration** field of Place roof elements, type `6h`, press Enter and press F5.',
         ],
         explain: [
-          'Everything is back as after the first calculation: Place roof elements on Tuesday 6 July from 07:00 to 14:00 with 3.25 days of float, Apply roofing again from Wednesday 7 July, *End: 01-09-2027* and *Critical path: 8 tasks, 48 work days*.',
+          'Everything is back as after the first calculation: Place roof elements from Monday 5 July 10:00 to Tuesday 6 July 08:00 with 3.88 days of float, Apply roofing again from Tuesday 6 July 08:00, *End: 01-09-2027* and *Critical path: 8 tasks, 48 work days*.',
           'This is the result of tutorial 4 and the starting point of tutorial 5: in that one the crane, the crew and the other resources are added.',
         ],
         panelOnly: [
-          'Want to compare your result? [Open the end result of this tutorial](project://projects/en/na-tut-4.ifc). You can read more about the rules in [Days and hours](docs://uitleg-dagen-en-uren). How to do it in your own project is in [Turning on hour planning](docs://howto-urenplanning-aanzetten). What else the setting Enable hour planning changes is in [App settings](docs://ref-instellingen).',
+          'Want to compare your result? [Open the end result of this tutorial](project://projects/en/na-tut-4.ifc). You can read more about the rules, and how to do it in your own project, in [Plan a task in hours](docs://howto-taak-in-uren-plannen).',
         ],
       },
     },
@@ -1792,7 +1721,7 @@ const TEXT_5 = {
         task: [
           'Klik op *Resources › Beheer › Nieuwe resource*. Het resourcepaneel neemt de werkruimte over, met een lege rij onderaan de tabel. Typ de naam, kies het **Type** en druk op Enter: er opent dan direct een lege rij voor de volgende. Maak zo deze vijf resources:',
           '- `Timmerploeg`, type **Ploeg**: de ploeg voor wapening, vloer, dak en kozijnen.\n- `Metselaar`, type **Arbeid**: metselt de fundering en de spouwmuren en breekt de achtergevel door.\n- `Mobiele kraan`, type **Materieel**: legt de kanaalplaten en de dakelementen.\n- `Stukadoor`, type **Onderaannemer**, **Max. eenheden** `2`: een onderaannemer die met twee man kan komen.\n- `Beton`, type **Materiaal**, **Max. eenheden** `50` en **Eenheid** `m³`: het beton voor de stort, in kubieke meter per dag.',
-          'Max. eenheden en Eenheid vul je in de rij in voordat je op Enter drukt. Dubbelklik in het vak Max. eenheden, zodat de 1 geselecteerd is, en typ het getal: met één klik komt de cursor naast de 1 en wordt 2 dan 21. Druk na de vijfde op Esc.',
+          'Max. eenheden en Eenheid vul je in de rij in voordat je op Enter drukt. Dubbelklik in het vak Max. eenheden, zodat de 1 geselecteerd is, en typ het getal. Druk na de vijfde op Esc.',
           '**Toon mij** opent hier het resultaat van tutorial 4 met de vijf resources erin, als nieuw tabblad. Resources aanmaken kan het paneel zelf niet.',
         ],
         explain: [
@@ -1807,7 +1736,7 @@ const TEXT_5 = {
           '**Toon mij** opent hier, als nieuw tabblad, het project waarin alle twaalf toewijzingen al staan, ook die van de volgende twee stappen. Toewijzen kan het paneel zelf niet, en een project met alleen de metselaar is er niet.',
         ],
         explain: [
-          'De metselaar staat nu op vier taken. Selecteer je een van die taken, dan staat in *Eigenschappen* onder **Toewijzingen**: Metselaar met Eenh./dag 1. Die inzet is hoeveel van de resource er per werkdag aan de taak werkt. De curve, hier Uniform, verdeelt het over de dagen van de taak: elke dag evenveel.',
+          'De metselaar staat nu op vier taken. Selecteer je een van die taken, dan staat in *Eigenschappen* onder **Toewijzingen**: Metselaar, met 1 in de kolom *Inzet*. Die inzet is hoeveel van de resource er per werkdag aan de taak werkt. De curve, hier Uniform, verdeelt het over de dagen van de taak: elke dag evenveel.',
           'Onderaan in de statusbalk staat nu *⚠ 1 resource(s) overbezet*. Daar kom je later in deze tutorial op terug.',
         ],
       },
@@ -1818,7 +1747,7 @@ const TEXT_5 = {
           '**Toon mij** opent hier, net als in de vorige stap, het project met alle twaalf toewijzingen als nieuw tabblad, dus ook met die van de volgende stap.',
         ],
         explain: [
-          'De vloer en de dakelementen hebben nu twee resources. Selecteer Kanaalplaatvloer leggen: onder Toewijzingen staan de Timmerploeg en de Mobiele kraan, allebei met Eenh./dag 1. Dat is één ploeg en één kraan op een taak van 5 uur. Hoeveel dat per werkdag telt, zie je straks in het histogram.',
+          'De vloer en de dakelementen hebben nu twee resources. Selecteer Kanaalplaatvloer leggen: onder Toewijzingen staan de Timmerploeg en de Mobiele kraan, allebei met 1 in de kolom *Inzet*. Dat is één ploeg en één kraan op een taak van 5 uur. Hoeveel dat per werkdag telt, zie je straks in het histogram.',
         ],
       },
       'toewijzen-overig': {
@@ -1828,7 +1757,7 @@ const TEXT_5 = {
           '**Toon mij** opent hier het project met alle twaalf toewijzingen, als nieuw tabblad.',
         ],
         explain: [
-          'Je hebt nu twaalf toewijzingen: vier voor de metselaar, vier voor de timmerploeg, twee voor de kraan, en één voor de stukadoor en het beton. Bij Fundering storten staat onder Toewijzingen *Beton* met Eenh./dag 8.',
+          'Je hebt nu twaalf toewijzingen: vier voor de metselaar, vier voor de timmerploeg, twee voor de kraan, en één voor de stukadoor en het beton. Bij Fundering storten staat onder Toewijzingen *Beton* met 8 in de kolom *Inzet*.',
           'Bij een materiaal is de inzet een hoeveelheid per dag: 8 m³. De stort duurt 6 uur, 0,75 werkdag, dus de app telt 6 m³ beton op de stortdag. Materiaal telt niet mee voor de duur van de taak: het beton kan de stort niet sneller of trager maken.',
         ],
       },
@@ -1847,7 +1776,7 @@ const TEXT_5 = {
       'tweede-stukadoor': {
         title: 'Een tweede stukadoor',
         task: [
-          'Zet in *Eigenschappen* in het blok **Toewijzingen** (onderaan, scroll zo nodig omlaag) de **Eenh./dag** van de Stukadoor op `2` (dubbelklik in het vak en typ `2`) en druk op Enter: twee stukadoors dus.',
+          'Zet in *Eigenschappen* in het blok **Toewijzingen** (onderaan, scroll zo nodig omlaag) de **Inzet** van de Stukadoor op `2` (dubbelklik in het vak en typ `2`) en druk op Enter: twee stukadoors dus.',
           '**Toon mij** opent hier, als nieuw tabblad, het project met het stucwerk op Vast werk en twee stukadoors, al berekend: dan is ook de volgende stap, Rekenen, gedaan.',
         ],
         explain: [
@@ -1938,7 +1867,7 @@ const TEXT_5 = {
         task: [
           'Click *Resources › Manage › New resource*. The resource panel takes over the workspace, with an empty row at the bottom of the table. Type the name, choose the **Type** and press Enter: an empty row for the next one then opens straight away. Create these five resources:',
           '- `Carpentry crew`, type **Crew**: the crew for reinforcement, floor, roof and window frames.\n- `Bricklayer`, type **Labor**: builds the foundation brickwork and the cavity walls and breaks through the rear wall.\n- `Mobile crane`, type **Equipment**: places the hollow-core slabs and the roof elements.\n- `Plasterer`, type **Subcontractor**, **Max units** `2`: a subcontractor who can come with two people.\n- `Concrete`, type **Material**, **Max units** `50` and **Unit** `m³`: the concrete for the pour, in cubic metres per day.',
-          'Fill in Max units and Unit in the row before you press Enter. Double-click the Max units box, so that the 1 is selected, and type the number: with a single click the cursor lands next to the 1 and 2 becomes 21. Press Esc after the fifth.',
+          'Fill in Max units and Unit in the row before you press Enter. Double-click the Max units box, so that the 1 is selected, and type the number. Press Esc after the fifth.',
           '**Show me** opens the result of tutorial 4 with the five resources in it, as a new tab. The guide cannot create resources itself.',
         ],
         explain: [
@@ -1953,7 +1882,7 @@ const TEXT_5 = {
           '**Show me** opens, as a new tab, the project with all twelve assignments already in it, including those of the next two steps. The guide cannot assign resources itself, and there is no project with only the bricklayer.',
         ],
         explain: [
-          'The bricklayer is now on four tasks. Select one of those tasks and in *Properties* under **Assignments** it says: Bricklayer with Units/day 1. That is how much of the resource works on the task per working day. The curve, Uniform here, spreads it over the days of the task: the same every day.',
+          'The bricklayer is now on four tasks. Select one of those tasks and in *Properties* under **Assignments** it says: Bricklayer, with 1 in the *Units* column. That is how much of the resource works on the task per working day. The curve, Uniform here, spreads it over the days of the task: the same every day.',
           'At the bottom, the status bar now says *⚠ 1 resource(s) overallocated*. You come back to that later in this tutorial.',
         ],
       },
@@ -1964,7 +1893,7 @@ const TEXT_5 = {
           '**Show me** opens, as in the previous step, the project with all twelve assignments as a new tab, so including those of the next step.',
         ],
         explain: [
-          'The floor and the roof elements now have two resources. Select Lay hollow-core floor: under Assignments there are the Carpentry crew and the Mobile crane, both with Units/day 1. That is one crew and one crane on a 5-hour task. How much that counts per working day, you see in the histogram in a moment.',
+          'The floor and the roof elements now have two resources. Select Lay hollow-core floor: under Assignments there are the Carpentry crew and the Mobile crane, both with 1 in the *Units* column. That is one crew and one crane on a 5-hour task. How much that counts per working day, you see in the histogram in a moment.',
         ],
       },
       'toewijzen-overig': {
@@ -1974,7 +1903,7 @@ const TEXT_5 = {
           '**Show me** opens the project with all twelve assignments, as a new tab.',
         ],
         explain: [
-          'You now have twelve assignments: four for the bricklayer, four for the carpentry crew, two for the crane, and one each for the plasterer and the concrete. At Pour foundation, under Assignments, it says *Concrete* with Units/day 8.',
+          'You now have twelve assignments: four for the bricklayer, four for the carpentry crew, two for the crane, and one each for the plasterer and the concrete. At Pour foundation, under Assignments, it says *Concrete* with 8 in the *Units* column.',
           'For a material the units are a quantity per day: 8 m³. The pour takes 6 hours, 0.75 of a working day, so the app counts 6 m³ of concrete on the day of the pour. Material does not count for the duration of the task: the concrete cannot make the pour faster or slower.',
         ],
       },
@@ -1993,7 +1922,7 @@ const TEXT_5 = {
       'tweede-stukadoor': {
         title: 'A second plasterer',
         task: [
-          'In *Properties*, in the **Assignments** block (at the bottom, scroll down if needed), set the **Units/day** of the Plasterer to `2` (double-click the box and type `2`) and press Enter: two plasterers.',
+          'In *Properties*, in the **Assignments** block (at the bottom, scroll down if needed), set the **Units** of the Plasterer to `2` (double-click the box and type `2`) and press Enter: two plasterers.',
           '**Show me** opens, as a new tab, the project with the plastering on Fixed work and two plasterers, already calculated: then the next step, Calculating, is done as well.',
         ],
         explain: [
@@ -2260,13 +2189,12 @@ const STEP_LOGIC_3 = {
   },
 };
 
-// Tutorial 4. De instelling Urenplanning zit niet in het document en de extensie kan haar niet zetten: die
-// stap heeft een controle (de bewaarde instelling) maar geen Toon mij. `reset` staat bij de eerste stap die
+// Tutorial 4. `reset` staat bij de eerste stap die
 // het document verandert (`stort`): daar levert de generator een tussenstand (het resultaat van tutorial 3).
 // De stappen in Eigenschappen hebben geen anker (zie tutorial 3): een markering om dat paneel laat het
 // begeleidingspaneel naar links uitwijken, over de takenlijst waarin je de taak aanklikt.
 const STEP_ORDER_4 = [
-  'startpunt', 'urenplanning', 'stort', 'kraan-vloer', 'kraan-dak', 'berekenen', 'langere-kraan', 'terugzetten',
+  'startpunt', 'stort', 'kraan-vloer', 'kraan-dak', 'berekenen', 'langere-kraan', 'terugzetten',
 ];
 
 const STEP_LOGIC_4 = {
@@ -2275,10 +2203,6 @@ const STEP_LOGIC_4 = {
     prepare: async (api) => {
       if (!afterTutorial3(api)) await api.help.openBundledProject(projectAsset(uiLang(), 'na-tut-3'));
     },
-  },
-  urenplanning: {
-    anchor: 'ribbon:instellingen:projectSettings',
-    check: hourPlanningOn,
   },
   stort: {
     check: api => afterTutorial3(api) && stortDone(api),
@@ -2409,7 +2333,7 @@ const STEP_LOGIC_5 = {
 // TUTORIAL 6 EN 7 — de logica: baseline, statusdatum, voortgang en rapporten
 // ══════════════════════════════════════════════════════════════════════════════════════════════
 //
-// Tutorial 6 werkt op `na-tut-5`, tutorial 7 op `na-tut-6`. De getallen in de tekst (28 juni, 31 augustus, 10 taken,
+// Tutorial 6 werkt op `na-tut-5`, tutorial 7 op `na-tut-6`. De getallen in de tekst (28 juni, 31 augustus 12:00, 11 taken,
 // 47 werkdagen, 81 %, 28,7 % en 25 %, …) komen uit de stand `na-tut-6` van de generator en uit de rapporten van de
 // draaiende app (zie README). De voortgang die tutorial 6 laat invullen is precies die van `na-tut-6`: in de doorloop
 // geeft hij na Bereken voor alle 23 taken dezelfde vroege datums, speling en kritiekheid als dat bestand.
@@ -2427,9 +2351,9 @@ const STEP_LOGIC_5 = {
 //     (`tussen-tut-6-voorbereiding`, `-ontgraven`, `-fundering`, `-metselwerk`).
 //   • De generator legt die tussenstanden vast vóór Bereken, zoals de lezer ze heeft. Maar de app rekent een .ifc bij
 //     het openen altijd door (en zet hem dan niet op "Verouderd"). Na Toon mij of Opnieuw in stap 3–7 ziet de lezer
-//     dus een BEREKENDE planning: met alleen de statusdatum einde 20 september (alles op 28 juni, deadline
-//     overschreden), na de voorbereiding 14 september, na het ontgraven 10 september, na de fundering 1 september, na
-//     het metselwerk 31 augustus (= na-tut-6, en stap 8 is dan al gedaan). De tekst bij Toon mij zegt dat. De app-check
+//     dus een BEREKENDE planning: met alleen de statusdatum einde 20 september 10:00 (alles op 28 juni, deadline
+//     overschreden), na de voorbereiding 14 september 10:00, na het ontgraven 10 september 10:00, na de fundering
+//     1 september 12:00, na het metselwerk 31 augustus 12:00 (= na-tut-6, en stap 8 is dan al gedaan). De tekst bij Toon mij zegt dat. De app-check
 //     `check-tutorial-project.ts` pint die getallen.
 //   • De kolommen van de tabel, het gekozen rapport, het papierformaat, de PDF-export en het exportvenster laten niets
 //     achter in het document en zijn niet te lezen: die stappen zijn "Klaar, volgende". Tutorial 7 verandert het
@@ -2542,7 +2466,7 @@ const TEXT_6 = {
       'Je zet de planning van de aanbouw om van voorspelling naar werkelijkheid. Je legt de planning vast als baseline, een afspraak om later aan te meten, zet de statusdatum op maandag 28 juni 2027 en vult in wat er in de eerste drie weken werkelijk is gebeurd: acht taken klaar, één taak halverwege en een ontgraving die een dag langer duurde dan gepland. Daarna reken je en lees je de afwijking af.',
       'Aan het eind staat de oplevering op dinsdag 31 augustus 2027, één werkdag later dan de baseline. Je hebt gezien waarom die ene dag van het ontgraven de hele oplevering laat opschuiven, en waar je de afwijking leest: onder de balken in de Gantt en in de tabel.',
       '## Uitgangspunt',
-      'Je hebt tutorial 5 afgerond: het project *Aanbouw woning* met vijf resources, de werkregel van het stucwerk en het genivelleerde buitenspouwblad, met de oplevering op maandag 30 augustus 2027. Heb je dat niet, [open dan het resultaat van tutorial 5](project://projects/nl/na-tut-5.ifc). Meldt de app daarbij *Dit bestand bevat urenplanning.*, klik dan op **Urenplanning aanzetten**.',
+      'Je hebt tutorial 5 afgerond: het project *Aanbouw woning* met vijf resources, het taaktype van het stucwerk en het genivelleerde buitenspouwblad, met de oplevering op maandag 30 augustus 2027. Heb je dat niet, [open dan het resultaat van tutorial 5](project://projects/nl/na-tut-5.ifc).',
       'Wil je de stappen in de app zelf doorlopen, klik dan in het lint op *Start › Tutorials › Tutorial 6*. Rechtsonder verschijnt een paneel met steeds één opdracht. Het paneel ziet zelf wanneer je een stap hebt gedaan en vertelt dan wat je ziet. Met **Toon mij** zet het paneel de stap voor je klaar. Een extensie kan geen baseline opslaan, geen statusdatum zetten en geen voortgang invoeren; daarom opent Toon mij in deze tutorial zo nodig een meegeleverd project als nieuw tabblad, waarin de stap al gedaan is: bij de eerste stap het resultaat van tutorial 5, bij de stappen daarna dat resultaat met de baseline, de statusdatum en de voortgang tot en met die stap, en vanaf het rekenen het resultaat van deze tutorial. Let op: de app rekent een project bij het openen altijd door, ook als je in de tutorial nog niet zou rekenen. Na Toon mij in de stappen 3 tot en met 7 zie je dus een berekende planning, niet de oude berekening die de tekst beschrijft; bij het rekenen in stap 8 komt alles op hetzelfde uit. De stap *Een baseline opslaan* kan het paneel niet zien: daar staat **Klaar, volgende**. **Opnieuw** laadt de beginstand van een stap opnieuw: in *Een baseline opslaan* het resultaat van tutorial 5, en in de stappen 3 tot en met 7 het project zoals het na de vorige stap is (ook dat rekent de app bij het openen door).',
     ],
     outro: [
@@ -2550,18 +2474,18 @@ const TEXT_6 = {
       '- **Een baseline is een foto van de afspraak.** Je legde hem vast voordat er voortgang was; daardoor liet de afwijking zien wat er sindsdien veranderde. Een baseline die je ná de voortgang opslaat, legt de werkelijke stand vast en laat een afwijking van 0 zien.',
       '- **De statusdatum is de grens tussen feit en voorspelling.** Alles vóór maandag 28 juni vulde je in als werkelijkheid; alles erna rekent de app vanaf die dag. Rekende je met alleen een statusdatum, dan schoof alles wat nog niet begonnen was naar die dag en kwam de oplevering op 20 september.',
       '- **Voortgang bestaat uit een werkelijke start, een werkelijk einde en een percentage, en ze hangen aan elkaar.** Een werkelijk einde maakt de taak 100% en een percentage boven 0 maakt hem *Bezig*. Vul daarom eerst de start in: zonder start neemt de app de geplande start, of bij een werkelijk einde die einddatum zelf.',
-      '- **Een dag vertraging op het kritieke pad is een dag vertraging van de oplevering.** Het ontgraven duurde 3 in plaats van 2 werkdagen en lag op het kritieke pad: alles erachter schoof een werkdag op en de oplevering ging van 30 naar 31 augustus.',
+      '- **Vertraging gaat eerst van de speling af; de rest schuift de oplevering op.** Het ontgraven duurde 3 in plaats van 2 werkdagen en had 5 uur speling: de oplevering ging van maandag 30 augustus 16:00 naar dinsdag 31 augustus 12:00.',
       '- **Afwijking lees je in werkdagen: een plus is later, een min is eerder.** Je zag haar onder de balken in de Gantt en in de kolom Eindafwijking. In tutorial 7 staat dezelfde afwijking in een rapport.',
-      'Wil je je resultaat vergelijken? [Open het eindresultaat van deze tutorial](project://projects/nl/na-tut-6.ifc). De regels achter deze tutorial staan in [Voortgang, statusdatum en baseline](docs://uitleg-voortgang) en [Kritiek pad en speling](docs://uitleg-kritiek-pad). Hoe je het in je eigen project doet, lees je in [Een baseline opslaan en beheren](docs://howto-baseline-opslaan-en-beheren) en [Voortgang bijwerken](docs://howto-voortgang-bijwerken). Elke kolom die je gebruikte, ook die van de baseline, staat in [Tabelkolommen](docs://ref-tabelkolommen).',
+      'Wil je je resultaat vergelijken? [Open het eindresultaat van deze tutorial](project://projects/nl/na-tut-6.ifc). De regels achter deze tutorial staan in [Rekenopties en conventies](docs://ref-rekenopties-en-conventies). Hoe je het in je eigen project doet, lees je in [Een baseline opslaan en beheren](docs://howto-baseline-opslaan-en-beheren) en [Voortgang bijwerken](docs://howto-voortgang-bijwerken). Elke kolom die je gebruikte, ook die van de baseline, staat in [Tabelkolommen](docs://ref-tabelkolommen).',
     ],
     steps: {
       startpunt: {
         title: 'Het startpunt',
         task: [
-          'Zorg dat het project *Aanbouw woning* openstaat zoals tutorial 5 het achterliet: met de vijf resources, het stucwerk op Vast werk met twee stukadoors en het genivelleerde buitenspouwblad. Heb je dat niet, [open dan het resultaat van tutorial 5](project://projects/nl/na-tut-5.ifc). Meldt de app *Dit bestand bevat urenplanning.*, klik dan op **Urenplanning aanzetten**. Kijk in de statusbalk.',
+          'Zorg dat het project *Aanbouw woning* openstaat zoals tutorial 5 het achterliet: met de vijf resources, het stucwerk op Vast werk met twee stukadoors en het genivelleerde buitenspouwblad. Heb je dat niet, [open dan het resultaat van tutorial 5](project://projects/nl/na-tut-5.ifc). Kijk in de statusbalk.',
         ],
         explain: [
-          'De statusbalk zegt *Einde: 30-08-2027* en *Kritiek pad: 17 taken, 46 werkdagen*. Dat is de planning zoals je hem in tutorial 5 afrondde: de oplevering op maandag 30 augustus.',
+          'De statusbalk zegt *Einde: 30-08-2027* en *Kritiek pad: 8 taken, 46 werkdagen*. Dat is de planning zoals je hem in tutorial 5 afrondde: de oplevering op maandag 30 augustus.',
           'Maar dit is een voorspelling. De app rekende uit wat er volgens jouw taken, relaties en resources zou moeten gebeuren, niet wat er op de bouwplaats gebeurd is. Zodra het werk loopt, wil je weten wat er klaar is en wat dat voor de oplevering betekent. Daarvoor heb je drie dingen nodig: een baseline om aan te meten, een statusdatum en de voortgang zelf.',
         ],
       },
@@ -2581,7 +2505,7 @@ const TEXT_6 = {
         title: 'De statusdatum',
         task: [
           'Klik bij *Planning › Baselines & voortgang* in het veld **Statusdatum** en typ `28`, `06` en `2027` in de vakjes voor dag, maand en jaar (in de volgorde van je datumnotatie). De app springt zelf naar het volgende vakje. Druk op Enter. Druk **nog niet** op Bereken.',
-          '**Toon mij** opent hier, als nieuw tabblad, het project met de baseline en de statusdatum 28 juni 2027. Een statusdatum zetten kan het paneel zelf niet. De app rekent het project bij het openen door: na Toon mij staat er dus geen *Verouderd* in de statusbalk, maar zie je meteen wat de laatste alinea hieronder beschrijft: Start bouw op 28 juni, *Einde: 20-09-2027* en *1 deadline(s) overschreden*. Dat komt goed zodra je de voortgang hebt ingevuld en in stap 8 rekent.',
+          '**Toon mij** opent hier, als nieuw tabblad, het project met de baseline en de statusdatum 28 juni 2027. Een statusdatum zetten kan het paneel zelf niet. De app rekent het project bij het openen door: na Toon mij staat er dus geen *Verouderd* in de statusbalk, maar zie je meteen wat de laatste alinea hieronder beschrijft: Start bouw op 28 juni, *Einde: 20-09-2027 10:00* en *1 deadline(s) overschreden*. Dat komt goed zodra je de voortgang hebt ingevuld en in stap 8 rekent.',
         ],
         explain: [
           'In de Gantt staat een oranje stippellijn op maandag 28 juni, met de datum bovenin, en de statusbalk zegt *Verouderd — herbereken (F5)*: de statusdatum is een wijziging die nog niet doorgerekend is. De lijn maakt uitstapjes naar links, naar de balken die vóór 28 juni gepland staan maar nog geen voortgang hebben.',
@@ -2592,49 +2516,49 @@ const TEXT_6 = {
       voorbereiding: {
         title: 'De voorbereiding is klaar',
         task: [
-          'De uitvoerder meldt wat er sinds de start gebeurd is. Dat vul je in de tabel in. Klik op het tabblad *Tabel* en dan op *Tabel › Kolommen › Kolommen…* (of op de **+** rechts in de kop van de takenlijst). Kies onder **Voortgang** de kolom **Werkelijke start**; het menu sluit zich. Open het opnieuw en kies **Werkelijke einde**. De kolom **Voortgang** staat er al.',
+          'De uitvoerder meldt wat er sinds de start gebeurd is. Dat vul je in de tabel in. Klik op het tabblad *Tabel* en dan op *Tabel › Kolommen › Kolommen…* (of op de **+** rechts in de kop van de takenlijst). Kies onder **Voortgang** de kolom **Werkelijke start**; het menu sluit zich. Open het opnieuw en kies **Werkelijk einde**. De kolom **Voortgang** staat er al.',
           'Dubbelklik dan op een cel, typ de datum en druk op Enter. Vul in:',
-          '- `Start bouw`: bij **Werkelijke einde** `07-06-2027`. Een mijlpaal heeft één datum; de app vult de start zelf in.\n- `Bouwplaats inrichten`: **Werkelijke start** `07-06-2027`, **Werkelijke einde** `08-06-2027`.\n- `Tuin en bestrating verwijderen`: start en einde allebei `09-06-2027`.\n- `Aanbouw uitzetten`: start en einde allebei `10-06-2027`.',
+          '- `Start bouw`: bij **Werkelijk einde** `07-06-2027`. Een mijlpaal heeft één datum; de app vult de start zelf in.\n- `Bouwplaats inrichten`: **Werkelijke start** `07-06-2027`, **Werkelijk einde** `08-06-2027`.\n- `Tuin en bestrating verwijderen`: start en einde allebei `09-06-2027`.\n- `Aanbouw uitzetten`: start en einde allebei `10-06-2027`.',
           'Vul bij elke taak eerst de start in en dan het einde. Staat *Automatisch berekenen* aan, dan rekent de app na elke invoer mee: je eindresultaat is hetzelfde, maar de balken springen tussendoor.',
-          '**Toon mij** opent hier, als nieuw tabblad, het project met de baseline, de statusdatum en de voortgang van deze vier taken. Voortgang invoeren kan het paneel zelf niet, en de kolommen zet je zelf in de tabel. De app rekent het project bij het openen door: na Toon mij staat in de statusbalk *Einde: 14-09-2027* (nog steeds *1 deadline(s) overschreden*) en de fase Voorbereiding op 100%, niet de oude berekening die hieronder staat.',
+          '**Toon mij** opent hier, als nieuw tabblad, het project met de baseline, de statusdatum en de voortgang van deze vier taken. Voortgang invoeren kan het paneel zelf niet, en de kolommen zet je zelf in de tabel. De app rekent het project bij het openen door: na Toon mij staat in de statusbalk *Einde: 14-09-2027 10:00* (nog steeds *1 deadline(s) overschreden*) en de fase Voorbereiding op 100%, niet de oude berekening die hieronder staat.',
         ],
         explain: [
-          'De vier taken staan op 100% in de kolom Voortgang: een werkelijk einde maakt de taak voltooid. De fase Voorbereiding staat nog op 0%. Een fase heeft geen eigen voortgang, ze rekent die uit haar taken, en dat gebeurt pas bij Bereken. De statusbalk toont nog de einddatum van de vorige berekening, met *Verouderd* erachter: *Einde: 30-08-2027*, of *Einde: 20-09-2027* als je de statusdatum via **Toon mij** of **Opnieuw** kreeg (die stand rekent de app bij het openen door).',
+          'De vier taken staan op 100% in de kolom Voortgang: een werkelijk einde maakt de taak voltooid. De fase Voorbereiding staat nog op 0%. Een fase heeft geen eigen voortgang, ze rekent die uit haar taken, en dat gebeurt pas bij Bereken. De statusbalk toont nog de einddatum van de vorige berekening, met *Verouderd* erachter: *Einde: 30-08-2027*, of *Einde: 20-09-2027 10:00* als je de statusdatum via **Toon mij** of **Opnieuw** kreeg (die stand rekent de app bij het openen door).',
           'Deze vier taken verliepen volgens planning, dus de datums die je intypte zijn dezelfde als in de baseline. Toch typ je ze in: de werkelijke datums zijn de feiten, de berekende datums blijven de voorspelling. Daarom eerst de start: vul je bij een taak van twee dagen alleen het einde in, dan neemt de app dezelfde dag als start.',
         ],
       },
       ontgraven: {
         title: 'Het ontgraven liep uit',
         task: [
-          'Het grondwater stond hoger dan gedacht: de funderingssleuf was pas na 3 werkdagen klaar in plaats van 2. Vul bij `Funderingssleuf ontgraven` in: **Werkelijke start** `11-06-2027` en **Werkelijke einde** `15-06-2027`.',
-          '**Toon mij** opent hier, als nieuw tabblad, het project met de voortgang tot en met het ontgraven. De app rekent het bij het openen door: na Toon mij zegt de statusbalk *Einde: 10-09-2027*, en de taken na het ontgraven staan al op de nieuwe berekening, met de wapening op de statusdatum.',
+          'Het grondwater stond hoger dan gedacht: de funderingssleuf was pas na 3 werkdagen klaar in plaats van 2. Vul bij `Funderingssleuf ontgraven` in: **Werkelijke start** `11-06-2027` en **Werkelijk einde** `15-06-2027`.',
+          '**Toon mij** opent hier, als nieuw tabblad, het project met de voortgang tot en met het ontgraven. De app rekent het bij het openen door: na Toon mij zegt de statusbalk *Einde: 10-09-2027 10:00*, en de taken na het ontgraven staan al op de nieuwe berekening, met de wapening op de statusdatum.',
         ],
         explain: [
           'Funderingssleuf ontgraven staat op 100%, met start 11-06-2027 en einde 15-06-2027. Gepland waren 2 werkdagen, vrijdag 11 en maandag 14 juni; werkelijk waren het er 3: vrijdag 11, maandag 14 en dinsdag 15 juni. Dat is de afwijking waar deze tutorial om draait.',
-          'De rest van de planning weet het nog niet: de kolommen Start en Einde en alles achter het ontgraven staan nog op de oude berekening. Pas bij Bereken schuift het door.',
+          'De rest van de planning weet het nog niet: alles achter het ontgraven staat in de kolommen Start en Einde nog op de oude berekening. Pas bij Bereken schuift het door.',
         ],
       },
       fundering: {
         title: 'De wapening, de keuring en de stort',
         task: [
           'Vul in:',
-          '- `Wapening en bekisting fundering`: **Werkelijke start** `16-06-2027`, **Werkelijke einde** `18-06-2027`. De wapening kon pas beginnen toen het ontgraven klaar was.\n- `Inspectie wapening`: bij **Werkelijke einde** `18-06-2027`.\n- `Fundering storten`: **Werkelijke start** `21-06-2027 07:00`, **Werkelijke einde** `21-06-2027 14:00`. De stort is een taak in uren, dus typ de kloktijd mee.',
-          '**Toon mij** opent hier, als nieuw tabblad, het project met de voortgang tot en met de stort. De app rekent het bij het openen door: na Toon mij zegt de statusbalk *Einde: 01-09-2027*, en het funderingsmetselwerk, dat nog niet begonnen is, staat op 28 en 29 juni.',
+          '- `Wapening en bekisting fundering`: **Werkelijke start** `16-06-2027`, **Werkelijk einde** `18-06-2027`. De wapening kon pas beginnen toen het ontgraven klaar was.\n- `Inspectie wapening`: bij **Werkelijk einde** `18-06-2027`.\n- `Fundering storten`: **Werkelijke start** `21-06-2027 07:00`, **Werkelijk einde** `21-06-2027 14:00`. De stort is een taak in uren, dus typ de kloktijd mee.',
+          '**Toon mij** opent hier, als nieuw tabblad, het project met de voortgang tot en met de stort. De app rekent het bij het openen door: na Toon mij zegt de statusbalk *Einde: 01-09-2027 12:00*, en het funderingsmetselwerk, dat nog niet begonnen is, staat op 28 en 29 juni.',
         ],
         explain: [
           'Alle drie staan op 100%. De keuring was vrijdag 18 juni en de stort volgt op de keuring: na het weekend is dat maandag 21 juni, van 07:00 tot 14:00 (6 uur, met de pauze van 12 tot 13).',
-          'Waarom de kloktijd? Bij een taak in uren hoort een werkelijke start en een werkelijk einde met een tijdstip. Typ je alleen de datum, dan weet de app niet hoe laat de stort begon en rekent hij daarna met een andere tijd: het resultaat klopt dan niet meer met de rest van deze tutorial, en de stap telt niet als gedaan.',
+          'Waarom de kloktijd? Bij een taak in uren hoort een werkelijke start en een werkelijk einde met een tijdstip. Typ je alleen de datum, dan neemt de app het begin en het einde van de werkdag: 07:00 tot 16:00. Dan duurde de stort 8 uur in plaats van 6, en de stap telt niet als gedaan.',
         ],
       },
       metselwerk: {
         title: 'Het funderingsmetselwerk loopt',
         task: [
           'Het funderingsmetselwerk begon vrijdag 25 juni en is op de statusdatum voor de helft klaar. Vul bij `Funderingsmetselwerk` eerst bij **Werkelijke start** `25-06-2027` in en dan bij **Voortgang** `50`.',
-          '**Toon mij** opent hier, als nieuw tabblad, het project met alle voortgang van deze tutorial. De app rekent het bij het openen door, dus dan is ook de volgende stap, Rekenen, al gedaan: de statusbalk zegt *Einde: 31-08-2027*.',
+          '**Toon mij** opent hier, als nieuw tabblad, het project met alle voortgang van deze tutorial. De app rekent het bij het openen door, dus dan is ook de volgende stap, Rekenen, al gedaan: de statusbalk zegt *Einde: 31-08-2027 12:00*.',
         ],
         explain: [
           'De taak staat op 50% met een werkelijke start en nog geen werkelijk einde: hij loopt. Het restwerk is de duur maal wat er nog te doen is: 2 werkdagen × (1 − 0,5) = 1 werkdag. Dat restwerk begint op de statusdatum, maandag 28 juni.',
-          'Waarom eerst de start? Typ je alleen het percentage, dan neemt de app de datum in de kolom Start als werkelijke start: donderdag 24 juni als je alles zelf hebt ingevuld, een latere dag na **Toon mij** of **Opnieuw**. Maar het metselwerk begon vrijdag, na de wachttijd van 3 werkdagen na de stort uit tutorial 2 (22, 23 en 24 juni).',
+          'Waarom eerst de start? Typ je alleen het percentage, dan neemt de app als werkelijke start de vroegste start die de planning toelaat: donderdag 24 juni om 14:00, direct na de wachttijd van 3 werkdagen na de stort uit tutorial 2 (van maandag 21 juni 14:00 tot donderdag 24 juni 14:00). Maar het metselwerk begon vrijdag.',
         ],
       },
       berekenen: {
@@ -2643,9 +2567,9 @@ const TEXT_6 = {
           'Klik op *Tabel › Planning › Bereken*, of druk op F5. Staat *Automatisch berekenen* aan, dan heeft de app al gerekend en is deze stap al gedaan.',
         ],
         explain: [
-          'De statusbalk zegt *Einde: 31-08-2027* en *Kritiek pad: 10 taken, 47 werkdagen*. De oplevering staat op dinsdag 31 augustus, één werkdag later dan de baseline van maandag 30 augustus. In de tabel staan de acht voltooide taken op 100% en niet meer op kritiek: een voltooide taak staat vast op zijn werkelijke datums en kan de oplevering niet meer bepalen. De fase Voorbereiding staat nu op 100% en Fundering op 81%.',
-          'Waarom één dag? Het ontgraven lag op het kritieke pad: elke taak erachter wachtte op zijn einde. Het duurde een dag langer, dus schuift alles erachter een werkdag op. Het funderingsmetselwerk begon zo op vrijdag 25 juni: 3 werkdagen wachttijd na de stort van maandag 21 juni, dus 22, 23 en 24 juni. Zijn balk loopt van de werkelijke start tot maandag 28 juni, de statusdatum: het restwerk van 1 werkdag. De kanaalplaatvloer volgt op dinsdag 29 juni, een dag later dan de maandag 28 juni die de baseline had.',
-          'De 81% van Fundering is een gewogen gemiddelde: de taken erin wegen samen 8,375 werkdagen (2 + 3 + 0,75 + 2 + 0,625; een mijlpaal weegt 0 en een taak in uren telt naar rato van de werkdag van 8 uur) en daarvan is 6,75 gedaan (2 + 3 + 0,75 + de helft van 2).',
+          'De statusbalk zegt *Einde: 31-08-2027 12:00* en *Kritiek pad: 11 taken, 47 werkdagen*. De oplevering staat op dinsdag 31 augustus om 12:00, één werkdag later dan de baseline van maandag 30 augustus. In de tabel staan de acht voltooide taken op 100% en niet kritiek: een voltooide taak staat vast op zijn werkelijke datums en kan de oplevering niet meer bepalen. De fase Voorbereiding staat nu op 100% en Fundering op 81%.',
+          'Waarom later? Het ontgraven had 5 werkuren speling: zoveel ruimte zat er tot de kozijnen, die niet vóór 14 juli mogen beginnen. Het duurde een hele werkdag langer, dus schoven de wapening, de keuring en de stort een werkdag op. Het funderingsmetselwerk begon vrijdag 25 juni; zijn balk loopt tot maandag 28 juni, de statusdatum: het restwerk van 1 werkdag. De kanaalplaatvloer volgt op dinsdag 29 juni tot 12:00; in de baseline was hij maandag 28 juni om 10:00 klaar. Van die vertraging vangt de speling 5 werkuren op, de rest schuift de oplevering op: dinsdag 31 augustus 12:00 in plaats van maandag 30 augustus 16:00.',
+          'De 81% van Fundering is een gewogen gemiddelde: de taken erin wegen samen 8,4 werkdagen (2 + 3 + 0,8 + 2 + 0,6; een mijlpaal weegt 0 en een taak in uren telt naar rato van de werkdag van 8 uur, afgerond op een tiende dag) en daarvan is 6,8 gedaan (2 + 3 + 0,8 + de helft van 2).',
         ],
       },
       'afwijking-gantt': {
@@ -2654,7 +2578,7 @@ const TEXT_6 = {
           'Klik op het tabblad *Start*. Kijk in de Gantt onder de balken van Funderingssleuf ontgraven en de taken daarna. Scroll de Gantt naar rechts en omlaag om ook Oplevering te zien.',
         ],
         explain: [
-          'Onder elke balk staat nog de dunne grijze balk van de baseline, en nu zie je het verschil. Het ontgraven is aan het eind een dag langer dan zijn baseline, en vanaf de wapening begint en eindigt elke taak een werkdag rechts van zijn baseline. Bij Oplevering staat het ruitje van de baseline een werkdag links van de mijlpaal zelf. De acht voltooide taken zijn niet meer rood.',
+          'Onder elke balk staat nog de dunne grijze balk van de baseline, en nu zie je het verschil. Het ontgraven is aan het eind een dag langer dan zijn baseline, en vanaf de wapening ligt elke taak rechts van zijn baseline: tot de kozijnen een werkdag of iets meer, vanaf de kozijnen nog 5 werkuren, want de speling ving de rest op. Bij Oplevering staat het ruitje van de baseline links van de mijlpaal: maandag 30 augustus 16:00 tegen dinsdag 31 augustus 12:00. De acht voltooide taken zijn niet rood.',
           'De oranje lijn op 28 juni is nu bijna recht: alles links ervan is klaar, op het halve funderingsmetselwerk na. De lijn buigt daar naar het punt in de balk dat het percentage aangeeft. Hij laat in één blik zien wie voor of achter op de planning loopt.',
         ],
       },
@@ -2668,7 +2592,7 @@ const TEXT_6 = {
           'Eén taak, één dag, en de hele keten erachter schuift mee. Ook het schilderwerk, dat 6 werkdagen speling heeft, staat op 1: speling zorgt er niet voor dat een taak niet verschuift, alleen dat de oplevering er niet door schuift. De kolom *Basisplanning — Startafwijking* laat zien dat het ontgraven zelf op tijd begon, en dat de wapening een dag te laat begon omdat ze op het ontgraven wachtte. In tutorial 7 staat dezelfde afwijking in een rapport, klaar om uit te delen.',
         ],
         panelOnly: [
-          'Wil je je resultaat vergelijken? [Open het eindresultaat van deze tutorial](project://projects/nl/na-tut-6.ifc). De regels achter deze tutorial staan in [Voortgang, statusdatum en baseline](docs://uitleg-voortgang) en [Kritiek pad en speling](docs://uitleg-kritiek-pad). Hoe je het in je eigen project doet, lees je in [Een baseline opslaan en beheren](docs://howto-baseline-opslaan-en-beheren) en [Voortgang bijwerken](docs://howto-voortgang-bijwerken). Elke kolom die je gebruikte, ook die van de baseline, staat in [Tabelkolommen](docs://ref-tabelkolommen).',
+          'Wil je je resultaat vergelijken? [Open het eindresultaat van deze tutorial](project://projects/nl/na-tut-6.ifc). De regels achter deze tutorial staan in [Rekenopties en conventies](docs://ref-rekenopties-en-conventies). Hoe je het in je eigen project doet, lees je in [Een baseline opslaan en beheren](docs://howto-baseline-opslaan-en-beheren) en [Voortgang bijwerken](docs://howto-voortgang-bijwerken). Elke kolom die je gebruikte, ook die van de baseline, staat in [Tabelkolommen](docs://ref-tabelkolommen).',
         ],
       },
     },
@@ -2682,7 +2606,7 @@ const TEXT_6 = {
       'You turn the schedule for the house extension from a forecast into reality. You save the schedule as a baseline, an agreement to measure against later, set the status date to Monday 28 June 2027 and enter what really happened in the first three weeks: eight tasks finished, one task halfway and an excavation that took a day longer than planned. Then you calculate and read the variance.',
       'At the end the handover is on Tuesday 31 August 2027, one working day later than the baseline. You have seen why that one day of excavation moves the whole handover, and where you read the variance: below the bars in the Gantt and in the table.',
       '## Starting point',
-      'You have finished tutorial 5: the project *House extension* with five resources, the work rule of the plastering and the leveled outer cavity leaf, with the handover on Monday 30 August 2027. If you have not, [open the result of tutorial 5](project://projects/en/na-tut-5.ifc). If the app then says *This file contains hour-based planning.*, click **Enable hour planning**.',
+      'You have finished tutorial 5: the project *House extension* with five resources, the task type of the plastering and the leveled outer cavity leaf, with the handover on Monday 30 August 2027. If you have not, [open the result of tutorial 5](project://projects/en/na-tut-5.ifc).',
       'To walk through the steps in the app itself, click *Home › Tutorials › Tutorial 6* on the ribbon. A panel appears at the bottom right with one instruction at a time. The panel notices when you have done a step and then tells you what you see. **Show me** sets the step up for you. An extension cannot save a baseline, set a status date or enter progress; that is why in this tutorial Show me opens a bundled project as a new tab if needed, in which the step has been done: for the first step the result of tutorial 5, for the steps after that this result with the baseline, the status date and the progress up to and including that step, and from calculating onwards the result of this tutorial. Note: the app always calculates a project when it opens it, even when the tutorial would not calculate yet. After Show me in steps 3 to 7 you therefore see a calculated schedule, not the old calculation the text describes; when you calculate in step 8 everything comes out the same. The panel cannot see the step *Saving a baseline*: it says **Done, next**. **Start over** reloads the starting point of a step: in *Saving a baseline* the result of tutorial 5, and in steps 3 to 7 the project as it is after the previous step (the app calculates that one too when it opens it).',
     ],
     outro: [
@@ -2690,18 +2614,18 @@ const TEXT_6 = {
       '- **A baseline is a photo of the agreement.** You saved it before there was any progress; that is why the variance showed what had changed since. A baseline saved after the progress records the actual situation and shows a variance of 0.',
       '- **The status date is the boundary between fact and forecast.** Everything before Monday 28 June you entered as reality; everything after it the app calculates from that day. If you had calculated with only a status date, everything that had not started would have moved to that day and the handover would have landed on 20 September.',
       '- **Progress is an actual start, an actual finish and a percentage, and they depend on each other.** An actual finish makes the task 100% and a percentage above 0 makes it *In progress*. That is why you enter the start first: without a start the app takes the planned start, or, with an actual finish, that finish date itself.',
-      '- **A day of delay on the critical path is a day of delay on the handover.** The excavation took 3 working days instead of 2 and was on the critical path: everything behind it moved a working day and the handover went from 30 to 31 August.',
+      '- **A delay first uses up the float; the rest moves the handover.** The excavation took 3 working days instead of 2 and had 5 hours of float: the handover went from Monday 30 August 16:00 to Tuesday 31 August 12:00.',
       '- **You read variance in working days: a plus is later, a minus is earlier.** You saw it below the bars in the Gantt and in the column Finish variance. In tutorial 7 the same variance is in a report.',
-      'Want to compare your result? [Open the end result of this tutorial](project://projects/en/na-tut-6.ifc). The rules behind this tutorial are in [Progress, status date and baseline](docs://uitleg-voortgang) and [Critical path and float](docs://uitleg-kritiek-pad). How to do it in your own project is in [Saving and managing a baseline](docs://howto-baseline-opslaan-en-beheren) and [Updating progress](docs://howto-voortgang-bijwerken). Every column you used, including those of the baseline, is in [Table columns](docs://ref-tabelkolommen).',
+      'Want to compare your result? [Open the end result of this tutorial](project://projects/en/na-tut-6.ifc). The rules behind this tutorial are in [Calculation options and conventions](docs://ref-rekenopties-en-conventies). How to do it in your own project is in [Saving and managing a baseline](docs://howto-baseline-opslaan-en-beheren) and [Updating progress](docs://howto-voortgang-bijwerken). Every column you used, including those of the baseline, is in [Table columns](docs://ref-tabelkolommen).',
     ],
     steps: {
       startpunt: {
         title: 'The starting point',
         task: [
-          'Make sure the project *House extension* is open as tutorial 5 left it: with the five resources, the plastering on Fixed work with two plasterers and the leveled outer cavity leaf. If not, [open the result of tutorial 5](project://projects/en/na-tut-5.ifc). If the app says *This file contains hour-based planning.*, click **Enable hour planning**. Look at the status bar.',
+          'Make sure the project *House extension* is open as tutorial 5 left it: with the five resources, the plastering on Fixed work with two plasterers and the leveled outer cavity leaf. If not, [open the result of tutorial 5](project://projects/en/na-tut-5.ifc). Look at the status bar.',
         ],
         explain: [
-          'The status bar says *End: 30-08-2027* and *Critical path: 17 tasks, 46 work days*. That is the schedule as you finished it in tutorial 5: the handover on Monday 30 August.',
+          'The status bar says *End: 30-08-2027* and *Critical path: 8 tasks, 46 work days*. That is the schedule as you finished it in tutorial 5: the handover on Monday 30 August.',
           'But this is a forecast. The app worked out what should happen according to your tasks, relationships and resources, not what has happened on site. As soon as the work is under way, you want to know what is finished and what that means for the handover. For that you need three things: a baseline to measure against, a status date and the progress itself.',
         ],
       },
@@ -2721,7 +2645,7 @@ const TEXT_6 = {
         title: 'The status date',
         task: [
           'In *Planning › Baselines & progress*, click the **Status date** field and type `28`, `06` and `2027` in the boxes for day, month and year (in the order of your date notation). The app jumps to the next box by itself. Press Enter. Do **not** press Calculate yet.',
-          '**Show me** opens, as a new tab, the project with the baseline and the status date 28 June 2027. The panel cannot set a status date itself. The app calculates the project when it opens it: after Show me the status bar does not say *Out of date*, and you see right away what the last paragraph below describes: Start of construction on 28 June, *End: 20-09-2027* and *1 deadline(s) missed*. That is put right once you have entered the progress and calculate in step 8.',
+          '**Show me** opens, as a new tab, the project with the baseline and the status date 28 June 2027. The panel cannot set a status date itself. The app calculates the project when it opens it: after Show me the status bar does not say *Out of date*, and you see right away what the last paragraph below describes: Start of construction on 28 June, *End: 20-09-2027 10:00* and *1 deadline(s) missed*. That is put right once you have entered the progress and calculate in step 8.',
         ],
         explain: [
           'The Gantt now has an orange dotted line on Monday 28 June, with the date at the top, and the status bar says *Out of date — recalculate (F5)*: the status date is a change that has not been calculated yet. The line makes excursions to the left, to the bars that are planned before 28 June but have no progress yet.',
@@ -2736,10 +2660,10 @@ const TEXT_6 = {
           'Then double-click a cell, type the date and press Enter. Enter:',
           '- `Start of construction`: at **Actual finish** `07-06-2027`. A milestone has one date; the app fills in the start itself.\n- `Set up site`: **Actual start** `07-06-2027`, **Actual finish** `08-06-2027`.\n- `Clear garden and paving`: start and finish both `09-06-2027`.\n- `Set out the extension`: start and finish both `10-06-2027`.',
           'For every task, enter the start first and then the finish. If *Calculate automatically* is on, the app calculates along after every entry: your end result is the same, but the bars jump around in between.',
-          '**Show me** opens, as a new tab, the project with the baseline, the status date and the progress of these four tasks. The panel cannot enter progress itself, and you add the columns to the table yourself. The app calculates the project when it opens it: after Show me the status bar says *End: 14-09-2027* (still *1 deadline(s) missed*) and the phase Preparation is at 100%, not the old calculation described below.',
+          '**Show me** opens, as a new tab, the project with the baseline, the status date and the progress of these four tasks. The panel cannot enter progress itself, and you add the columns to the table yourself. The app calculates the project when it opens it: after Show me the status bar says *End: 14-09-2027 10:00* (still *1 deadline(s) missed*) and the phase Preparation is at 100%, not the old calculation described below.',
         ],
         explain: [
-          'The four tasks show 100% in the Progress column: an actual finish makes the task complete. The phase Preparation is still at 0%. A phase has no progress of its own, it works that out from its tasks, and that only happens at Calculate. The status bar still shows the end date of the previous calculation, followed by *Out of date*: *End: 30-08-2027*, or *End: 20-09-2027* if you got the status date through **Show me** or **Start over** (the app calculates that project when it opens it).',
+          'The four tasks show 100% in the Progress column: an actual finish makes the task complete. The phase Preparation is still at 0%. A phase has no progress of its own, it works that out from its tasks, and that only happens at Calculate. The status bar still shows the end date of the previous calculation, followed by *Out of date*: *End: 30-08-2027*, or *End: 20-09-2027 10:00* if you got the status date through **Show me** or **Start over** (the app calculates that project when it opens it).',
           'These four tasks went according to plan, so the dates you typed are the same as in the baseline. You still type them: the actual dates are the facts, the calculated dates remain the forecast. That is also why you enter the start first: if you enter only the finish for a two-day task, the app takes the same day as the start.',
         ],
       },
@@ -2747,11 +2671,11 @@ const TEXT_6 = {
         title: 'The excavation ran late',
         task: [
           'The groundwater was higher than expected: the foundation trench was only finished after 3 working days instead of 2. For `Excavate foundation trench`, enter **Actual start** `11-06-2027` and **Actual finish** `15-06-2027`.',
-          '**Show me** opens, as a new tab, the project with the progress up to and including the excavation. The app calculates it when it opens it: after Show me the status bar says *End: 10-09-2027*, and the tasks after the excavation are already on the new calculation, with the reinforcement on the status date.',
+          '**Show me** opens, as a new tab, the project with the progress up to and including the excavation. The app calculates it when it opens it: after Show me the status bar says *End: 10-09-2027 10:00*, and the tasks after the excavation are already on the new calculation, with the reinforcement on the status date.',
         ],
         explain: [
           'Excavate foundation trench is at 100%, with start 11-06-2027 and finish 15-06-2027. It was planned for 2 working days, Friday 11 and Monday 14 June; in reality it took 3: Friday 11, Monday 14 and Tuesday 15 June. That is the variance this tutorial is about.',
-          'The rest of the schedule does not know yet: the columns Start and Finish and everything behind the excavation are still on the old calculation. Only at Calculate does it move along.',
+          'The rest of the schedule does not know yet: everything behind the excavation is still on the old calculation in the columns Start and Finish. Only at Calculate does it move along.',
         ],
       },
       fundering: {
@@ -2759,22 +2683,22 @@ const TEXT_6 = {
         task: [
           'Enter:',
           '- `Foundation formwork and reinforcement`: **Actual start** `16-06-2027`, **Actual finish** `18-06-2027`. The reinforcement could only start when the excavation was finished.\n- `Reinforcement inspection`: at **Actual finish** `18-06-2027`.\n- `Pour foundation`: **Actual start** `21-06-2027 07:00`, **Actual finish** `21-06-2027 14:00`. The pour is a task in hours, so type the clock time as well.',
-          '**Show me** opens, as a new tab, the project with the progress up to and including the pour. The app calculates it when it opens it: after Show me the status bar says *End: 01-09-2027*, and the foundation brickwork, which has not started yet, is on 28 and 29 June.',
+          '**Show me** opens, as a new tab, the project with the progress up to and including the pour. The app calculates it when it opens it: after Show me the status bar says *End: 01-09-2027 12:00*, and the foundation brickwork, which has not started yet, is on 28 and 29 June.',
         ],
         explain: [
           'All three show 100%. The inspection was on Friday 18 June and the pour follows the inspection: after the weekend that is Monday 21 June, from 07:00 to 14:00 (6 hours, with the break from 12 to 13).',
-          'Why the clock time? A task in hours has an actual start and an actual finish with a time of day. If you type only the date, the app does not know what time the pour started and then calculates with a different time: the result no longer matches the rest of this tutorial, and the step does not count as done.',
+          'Why the clock time? A task in hours has an actual start and an actual finish with a time of day. If you type only the date, the app takes the start and the end of the working day: 07:00 to 16:00. The pour would then have taken 8 hours instead of 6, and the step does not count as done.',
         ],
       },
       metselwerk: {
         title: 'The foundation brickwork is under way',
         task: [
           'The foundation brickwork started on Friday 25 June and is half finished on the status date. For `Foundation brickwork`, first enter `25-06-2027` at **Actual start** and then `50` at **Progress**.',
-          '**Show me** opens, as a new tab, the project with all the progress of this tutorial. The app calculates it when it opens it, so the next step, Calculating, is then done as well: the status bar says *End: 31-08-2027*.',
+          '**Show me** opens, as a new tab, the project with all the progress of this tutorial. The app calculates it when it opens it, so the next step, Calculating, is then done as well: the status bar says *End: 31-08-2027 12:00*.',
         ],
         explain: [
           'The task is at 50% with an actual start and no actual finish yet: it is under way. The remaining work is the duration times what is still to do: 2 working days × (1 − 0.5) = 1 working day. That remaining work starts on the status date, Monday 28 June.',
-          'Why the start first? If you type only the percentage, the app takes the date in the Start column as the actual start: Thursday 24 June if you entered everything yourself, a later day after **Show me** or **Start over**. But the brickwork started on Friday, after the 3 working days of waiting after the pour from tutorial 2 (22, 23 and 24 June).',
+          'Why the start first? If you type only the percentage, the app takes as the actual start the earliest start the schedule allows: Thursday 24 June at 14:00, right after the 3 working days of waiting after the pour from tutorial 2 (from Monday 21 June 14:00 to Thursday 24 June 14:00). But the brickwork started on Friday.',
         ],
       },
       berekenen: {
@@ -2783,9 +2707,9 @@ const TEXT_6 = {
           'Click *Table › Schedule › Calculate*, or press F5. If *Calculate automatically* is on, the app has already calculated and this step is already done.',
         ],
         explain: [
-          'The status bar says *End: 31-08-2027* and *Critical path: 10 tasks, 47 work days*. The handover is on Tuesday 31 August, one working day later than the baseline of Monday 30 August. In the table the eight finished tasks are at 100% and no longer critical: a finished task is fixed on its actual dates and can no longer determine the handover. The phase Preparation is now at 100% and Foundations at 81%.',
-          'Why one day? The excavation was on the critical path: every task behind it waited for its finish. It took a day longer, so everything behind it moves a working day. That is how the foundation brickwork started on Friday 25 June: 3 working days of waiting after the pour of Monday 21 June, so 22, 23 and 24 June. Its bar runs from the actual start to Monday 28 June, the status date: the remaining work of 1 working day. The hollow-core floor follows on Tuesday 29 June, a day later than the Monday 28 June the baseline had.',
-          'The 81% of Foundations is a weighted average: the tasks in it weigh 8.375 working days together (2 + 3 + 0.75 + 2 + 0.625; a milestone weighs 0 and a task in hours counts in proportion to the 8-hour working day) and of that 6.75 is done (2 + 3 + 0.75 + half of 2).',
+          'The status bar says *End: 31-08-2027 12:00* and *Critical path: 11 tasks, 47 work days*. The handover is on Tuesday 31 August at 12:00, one working day later than the baseline of Monday 30 August. In the table the eight finished tasks are at 100% and not critical: a finished task is fixed on its actual dates and can no longer determine the handover. The phase Preparation is now at 100% and Foundations at 81%.',
+          'Why later? The excavation had 5 working hours of float: that much room there was until the window frames, which may not start before 14 July. It took a whole working day longer, so the reinforcement, the inspection and the pour moved a working day. The foundation brickwork started on Friday 25 June; its bar runs to Monday 28 June, the status date: the remaining work of 1 working day. The hollow-core floor follows on Tuesday 29 June until 12:00; in the baseline it was finished on Monday 28 June at 10:00. The float absorbs 5 working hours of that delay, the rest moves the handover: Tuesday 31 August 12:00 instead of Monday 30 August 16:00.',
+          'The 81% of Foundations is a weighted average: the tasks in it weigh 8.4 working days together (2 + 3 + 0.8 + 2 + 0.6; a milestone weighs 0 and a task in hours counts in proportion to the 8-hour working day, rounded to a tenth of a day) and of that 6.8 is done (2 + 3 + 0.8 + half of 2).',
         ],
       },
       'afwijking-gantt': {
@@ -2794,7 +2718,7 @@ const TEXT_6 = {
           'Click the *Home* tab. In the Gantt, look below the bars of Excavate foundation trench and the tasks after it. Scroll the Gantt to the right and down to see Handover as well.',
         ],
         explain: [
-          'Below every bar there is still the thin grey bar of the baseline, and now you see the difference. The excavation is a day longer at the end than its baseline, and from the reinforcement onwards every task starts and finishes a working day to the right of its baseline. At Handover the diamond of the baseline is a working day to the left of the milestone itself. The eight finished tasks are no longer red.',
+          'Below every bar there is still the thin grey bar of the baseline, and now you see the difference. The excavation is a day longer at the end than its baseline, and from the reinforcement onwards every task lies to the right of its baseline: up to the window frames a working day or a little more, from the window frames onwards 5 working hours, because the float absorbed the rest. At Handover the diamond of the baseline is to the left of the milestone: Monday 30 August 16:00 against Tuesday 31 August 12:00. The eight finished tasks are not red.',
           'The orange line on 28 June is almost straight now: everything to the left of it is finished, except for the half-done foundation brickwork. The line bends there to the point in the bar that the percentage indicates. At a glance it shows who is ahead of or behind the schedule.',
         ],
       },
@@ -2808,7 +2732,7 @@ const TEXT_6 = {
           'One task, one day, and the whole chain behind it moves along. So does the painting, which has 6 working days of float, and also shows 1: float does not stop a task from moving, it only stops the handover from moving with it. The column *Baseline — Start variance* shows that the excavation itself started on time, and that the reinforcement started a day late because it waited for the excavation. In tutorial 7 the same variance is in a report, ready to hand out.',
         ],
         panelOnly: [
-          'Want to compare your result? [Open the end result of this tutorial](project://projects/en/na-tut-6.ifc). The rules behind this tutorial are in [Progress, status date and baseline](docs://uitleg-voortgang) and [Critical path and float](docs://uitleg-kritiek-pad). How to do it in your own project is in [Saving and managing a baseline](docs://howto-baseline-opslaan-en-beheren) and [Updating progress](docs://howto-voortgang-bijwerken). Every column you used, including those of the baseline, is in [Table columns](docs://ref-tabelkolommen).',
+          'Want to compare your result? [Open the end result of this tutorial](project://projects/en/na-tut-6.ifc). The rules behind this tutorial are in [Calculation options and conventions](docs://ref-rekenopties-en-conventies). How to do it in your own project is in [Saving and managing a baseline](docs://howto-baseline-opslaan-en-beheren) and [Updating progress](docs://howto-voortgang-bijwerken). Every column you used, including those of the baseline, is in [Table columns](docs://ref-tabelkolommen).',
         ],
       },
     },
@@ -2825,28 +2749,28 @@ const TEXT_7 = {
       '# Rapporteren en delen',
       '## Wat je bouwt',
       'Het is maandag 28 juni 2027, bouwoverleg. De opdrachtgever wil weten hoe het ervoor staat en wat dat voor de oplevering betekent. Je laat twee rapporten van de aanbouw zien, het Voortgangsrapport en de Variance, zet het papier goed, maakt er een PDF van en kijkt hoe je de planning zelf deelt met iemand die een ander planningsprogramma gebruikt.',
-      'Aan het eind heb je een PDF van het Voortgangsrapport op A4 liggend, en je weet welke getallen erin staan: gepland 28,7%, werkelijk 25%, de oplevering op 31 augustus en een afwijking van 1 werkdag. Je hebt gezien dat een rapport niets nieuws uitrekent, maar de berekening van tutorial 6 in een vorm zet die je kunt uitdelen.',
+      'Aan het eind heb je een PDF van het Voortgangsrapport op A4 liggend, en je weet welke getallen erin staan: gepland 31%, werkelijk 25%, de oplevering op 31 augustus en een afwijking van 1 werkdag. Je hebt gezien dat een rapport niets nieuws uitrekent, maar de berekening van tutorial 6 in een vorm zet die je kunt uitdelen.',
       '## Uitgangspunt',
-      'Je hebt tutorial 6 afgerond: het project *Aanbouw woning* met de baseline *Basisplanning*, de statusdatum 28 juni 2027 en de voortgang, berekend, met de oplevering op dinsdag 31 augustus 2027. Heb je dat niet, [open dan het resultaat van tutorial 6](project://projects/nl/na-tut-6.ifc). Meldt de app daarbij *Dit bestand bevat urenplanning.*, klik dan op **Urenplanning aanzetten**.',
+      'Je hebt tutorial 6 afgerond: het project *Aanbouw woning* met de baseline *Basisplanning*, de statusdatum 28 juni 2027 en de voortgang, berekend, met de oplevering op dinsdag 31 augustus 2027. Heb je dat niet, [open dan het resultaat van tutorial 6](project://projects/nl/na-tut-6.ifc).',
       'Wil je de stappen in de app zelf doorlopen, klik dan in het lint op *Start › Tutorials › Tutorial 7*. Rechtsonder verschijnt een paneel met steeds één opdracht. Met **Toon mij** zet het paneel de stap voor je klaar, maar dat kan hier alleen bij de eerste stap, waar het zo nodig het resultaat van tutorial 6 opent als nieuw tabblad. Een rapportkeuze, een papierformaat, een PDF en een export laten niets achter in het project; het paneel kan niet zien of je ze gedaan hebt en een extensie kan ze niet voor je doen. Die stappen eindigen daarom met **Klaar, volgende**. Er is ook geen **Opnieuw**: deze tutorial verandert het project niet.',
     ],
     outro: [
       '## Wat je hebt geleerd',
       '- **Een rapport rekent niet zelf, het toont de laatste berekening.** Is je planning gewijzigd sinds die berekening, dan staat boven een tabelrapport *De planning is gewijzigd sinds de laatste berekening — druk op Bereken (F5) voor actuele waarden.* Reken dus eerst, dan rapporteer je.',
-      '- **Het Voortgangsrapport meet in werkdagen, niet in taken.** Gepland 28,7% en werkelijk 25% zijn gewogen naar de duur van de taken: 12,375 en 10,75 van de 43,125 werkdagen. Het verschil, 1,625 werkdagen, is de helft van het funderingsmetselwerk (1) en de kanaalplaatvloer (0,625): door de extra dag ontgraven liggen die twee een werkdag achter.',
+      '- **Het Voortgangsrapport meet in werkdagen, niet in taken.** Gepland 31% en werkelijk 25% zijn gewogen naar de duur van de taken: 13,4 en 10,8 van de 43,2 werkdagen. Het verschil, 2,6 werkdagen, is de helft van het funderingsmetselwerk (1), de kanaalplaatvloer (0,6) en de eerste dag van het binnenspouwblad (1): door de extra dag ontgraven liggen die een werkdag achter.',
       '- **De Variance laat dezelfde afwijking zien als de kolommen uit tutorial 6**, per taak en met een totaal: 19 taken later, 0 eerder en een projecteinde van +1 werkdag.',
       '- **Papier en opties onthoudt de app op dit apparaat, voor al je projecten, en ze gelden voor alle rapporten.** Standaard staat het papier op A3 liggend; kies A4 voordat je exporteert als je die printer hebt.',
       '- **Een PDF is om te lezen, een exportbestand om mee verder te werken.** Het rapport eindigt altijd als PDF: de app stuurt niets naar een printer. Wil een collega de planning zelf openen, dan exporteer je het project via *Bestand › Exporteren* naar een ander formaat.',
-      'Wil je je project vergelijken? [Open het eindresultaat van deze tutorial](project://projects/nl/na-tut-7.ifc), dat hetzelfde is als dat van tutorial 6. De regels en opties staan in [Een rapport maken en afdrukken](docs://howto-rapport-maken-en-afdrukken), [Rapporttypes](docs://ref-rapporttypes), [De rapportageperiode kiezen](docs://howto-rapportageperiode-kiezen) en [Exporteren](docs://howto-exporteren). Wat de getallen betekenen, lees je in [Voortgang, statusdatum en baseline](docs://uitleg-voortgang). Het voortgangsblad voor de uitvoerder staat in [Voortgang uit een spreadsheet importeren](docs://howto-voortgang-importeren).',
+      'Wil je je project vergelijken? [Open het eindresultaat van deze tutorial](project://projects/nl/na-tut-7.ifc), dat hetzelfde is als dat van tutorial 6. De regels en opties staan in [Een rapport maken en afdrukken](docs://howto-rapport-maken-en-afdrukken), [Rapporttypes](docs://ref-rapporttypes), [De rapportageperiode kiezen](docs://howto-rapportageperiode-kiezen) en [Exporteren](docs://howto-exporteren). Wat de getallen betekenen, lees je in [Voortgang bijwerken](docs://howto-voortgang-bijwerken). Het voortgangsblad voor de uitvoerder staat in [Voortgang uit een spreadsheet importeren](docs://howto-voortgang-importeren).',
     ],
     steps: {
       startpunt: {
         title: 'Het startpunt',
         task: [
-          'Zorg dat het project *Aanbouw woning* openstaat zoals tutorial 6 het achterliet. Heb je dat niet, [open dan het resultaat van tutorial 6](project://projects/nl/na-tut-6.ifc). Meldt de app *Dit bestand bevat urenplanning.*, klik dan op **Urenplanning aanzetten**. Kijk in de statusbalk.',
+          'Zorg dat het project *Aanbouw woning* openstaat zoals tutorial 6 het achterliet. Heb je dat niet, [open dan het resultaat van tutorial 6](project://projects/nl/na-tut-6.ifc). Kijk in de statusbalk.',
         ],
         explain: [
-          'De statusbalk zegt *Einde: 31-08-2027* en *Kritiek pad: 10 taken, 47 werkdagen*, en er staat geen melding *Verouderd*. Dat is de stand voor de rapporten: de laatste berekening, met de voortgang van 28 juni en de baseline Basisplanning.',
+          'De statusbalk zegt *Einde: 31-08-2027 12:00* en *Kritiek pad: 11 taken, 47 werkdagen*, en er staat geen melding *Verouderd*. Dat is de stand voor de rapporten: de laatste berekening, met de voortgang van 28 juni en de baseline Basisplanning.',
           'Een rapport rekent niet zelf. Het laat zien wat de laatste berekening opleverde. Daarom is het goed dat de planning hier niet verouderd is: de getallen in de rapporten zijn dan actueel.',
         ],
       },
@@ -2856,18 +2780,18 @@ const TEXT_7 = {
           'Klik op het tabblad *Rapport*, of druk op Ctrl+P.',
         ],
         explain: [
-          'Links staat de kolom **Rapportage** met bovenaan een keuzelijst voor het rapporttype, daaronder een overzicht en de instellingen. Rechts staat het voorbeeld, en wat je daar ziet komt in de PDF. Het rapporttype staat op *Gantt-afdruk*, de planning als balkenplan voor op papier; staat hij op een ander rapport, dan is dat geen probleem.',
-          'Bij **Overzicht** staat *Taken: 27*, *Bladtaken: 23*, *Kritiek: 10* en *Relaties: 24*. De 27 taken zijn de 23 bladtaken, de taken zonder onderliggende taken, plus de vier fasen. De 10 kritieke taken zijn dezelfde 10 als in de statusbalk.',
+          'Links staat een kolom met bovenaan een keuzelijst voor het rapporttype, daaronder de instellingen van het rapport in vijf genummerde stappen, van *Taken en groepering* tot *Kop en voet*, en onderaan de bestandsnaam en de knop **PDF exporteren**. Rechts staat het voorbeeld, en wat je daar ziet komt in de PDF. Het rapporttype staat op *Gantt-afdruk*, de planning als balkenplan voor op papier; staat hij op een ander rapport, dan is dat geen probleem.',
+          'Stap 1, *Taken en groepering*, staat open. Bij *Alle taken* staat 27: de 23 taken plus de vier fasen. Bij stap 4, *Pagina*, staat *A3 liggend*, het papier dat de app standaard kiest.',
         ],
       },
       variance: {
         title: 'De Variance: wat is er verschoven?',
         task: [
-          'Kies in de keuzelijst bovenaan de kolom **Rapportage** het rapport **Variance**.',
+          'Kies in de keuzelijst linksboven, waar nu *Gantt-afdruk* staat, het rapport **Variance**.',
         ],
         explain: [
           'Het Variance-rapport zet de huidige planning naast de baseline. Per taak staan de datums uit de baseline, de huidige datums en het verschil in werkdagen, met de status *Op schema* of *Later*. Links staat bij Overzicht *Taken 23*, *Later 19*, *Eerder 0* en *Projecteinde: +1 werkdagen*.',
-          'De vier taken van de voorbereiding staan op *Op schema*. Funderingssleuf ontgraven staat op *Later* met 0 bij de start en +1 bij het einde, en alle taken daarna hebben +1 op start en einde, tot en met Oplevering: 30-08-2027 in de baseline, 31-08-2027 nu. Dat zijn dezelfde getallen als de afwijkingskolommen uit tutorial 6: de Eindafwijking die je daar opende, en de Startafwijking ernaast. De 19 taken die later zijn: alles behalve de vier van de voorbereiding.',
+          'De vier taken van de voorbereiding staan op *Op schema*. Funderingssleuf ontgraven staat op *Later* met 0 bij de start en +1 bij het einde, en alle taken daarna eindigen een werkdag later, tot en met Oplevering: 30-08-2027 in de baseline, 31-08-2027 12:00 nu. Bij de start verschilt het: de wapening, de inspectie, de stort, de spouwbladen, de dakelementen, de dakbedekking en de Oplevering staan op +1, het funderingsmetselwerk en de kanaalplaatvloer op +2, en de kozijnen tot en met de opleverpunten op 0. De afwijking telt dagen, geen uren: die taken beginnen een paar uur later dan in de baseline, maar op dezelfde dag. Dat zijn dezelfde getallen als de afwijkingskolommen uit tutorial 6: de Eindafwijking die je daar opende, en de Startafwijking ernaast. De 19 taken die later zijn: alles behalve de vier van de voorbereiding.',
         ],
       },
       voortgangsrapport: {
@@ -2877,14 +2801,14 @@ const TEXT_7 = {
         ],
         explain: [
           'Links en bovenaan het rapport staan de kerncijfers. *Statusdatum 28-06-2027*, *Baseline-einde 30-08-2027*, *Prognose-einde 31-08-2027* en *Δ einde (wd) +1*: de oplevering staat een werkdag later dan afgesproken. Daaronder *Voltooid 8 / 23*, *In uitvoering 1* en *Niet gestart 14*, en lijsten met de taken per groep.',
-          '*Gepland (baseline)* is 28,7% en *Werkelijk* is 25%. Beide zijn gewogen naar werkdagen: de 23 taken wegen samen 43,125 werkdagen (een mijlpaal weegt 0 en een taak in uren telt naar rato van de werkdag van 8 uur). Volgens de baseline hadden op 28 juni taken van 12,375 werkdagen klaar moeten zijn: 4 voor de voorbereiding, 2 voor het ontgraven, 3 voor de wapening, 0,75 voor de stort, 2 voor het funderingsmetselwerk en 0,625 voor de kanaalplaatvloer. Werkelijk is 10,75 gedaan: 4 + 2 + 3 + 0,75 en de helft van het metselwerk, 1. Dat is 12,375 ÷ 43,125 = 28,7% en 10,75 ÷ 43,125 = 24,9%, dat het rapport als 25% toont.',
+          '*Gepland (baseline)* is 31% en *Werkelijk* is 25%. Beide zijn gewogen naar werkdagen: de 23 taken wegen samen 43,2 werkdagen (een mijlpaal weegt 0 en een taak in uren telt naar rato van de werkdag van 8 uur, afgerond op een tiende: 6u telt als 0,8, 5u als 0,6). Volgens de baseline hadden op 28 juni taken van 13,4 werkdagen klaar moeten zijn: 4 voor de voorbereiding, 2 voor het ontgraven, 3 voor de wapening, 0,8 voor de stort, 2 voor het funderingsmetselwerk, 0,6 voor de kanaalplaatvloer en 1 van de 5 dagen van het binnenspouwblad, dat volgens de baseline op 28 juni begon. Werkelijk is 10,8 gedaan: 4 + 2 + 3 + 0,8 en de helft van het metselwerk, 1. Dat is 13,4 ÷ 43,2 = 31% en 10,8 ÷ 43,2 = 25%.',
           'Het rapport kijkt naar een periode: standaard *Afgelopen maand*, hier 29-05-2027 – 28-06-2027, tot en met de statusdatum, met een vooruitblik tot 29-07-2027. Daar hangen de lijsten *Voltooid in de afgelopen periode* en *Start in de komende periode* aan. Hoe je de periode aanpast, staat in [De rapportageperiode kiezen](docs://howto-rapportageperiode-kiezen).',
         ],
       },
       papier: {
         title: 'Het papier',
         task: [
-          'Staat het Voortgangsrapport nog geselecteerd? Kies dan bij **Papier:** de maat **A4**. Laat **Orientatie:** op Liggend staan.',
+          'Staat het Voortgangsrapport nog geselecteerd? Kies dan bij **Papier:** de maat **A4**. Laat **Oriëntatie:** op Liggend staan.',
         ],
         explain: [
           'Op het scherm verandert er niets: een tabelrapport staat als lange tabel in het voorbeeld, zonder pagina\'s. De keuze telt in de PDF: die bestaat dan uit A4-pagina\'s, liggend. Standaard staat het papier op A3 liggend, wat voor een bouwplanning handig is, maar niet elke printer drukt A3 af. Kies je het formaat nu, dan legt de app de pagina\'s direct voor A4 op, in plaats van dat je ze later moet laten krimpen.',
@@ -2907,11 +2831,11 @@ const TEXT_7 = {
           'Een PDF is om te lezen. Voor een collega die de planning zelf wil openen, in een ander programma, exporteer je het project. Klik op het tabblad *Bestand* en dan op **Exporteren**. Kies **MS Project XML**.',
         ],
         explain: [
-          'Het exportscherm toont de formaten: *Voortgangsblad (Excel)*, *Voortgangsblad (CSV)*, *CSV (puntkomma-gescheiden)*, *MS Project XML* (met de toelichting *Te openen in Microsoft Project. Volledige WBS-structuur.*), *Primavera P6 XML* en *IFC 4x3*. Na je keuze komt het bestand *Aanbouw woning.xml*: in de browser meldt de app dat het in je downloadmap staat, of je krijgt een opslagdialoog; in de desktopapp kies je zelf waar het komt. Het project zelf verandert niet.',
+          'Het exportscherm toont de formaten: *Voortgangsblad (Excel)*, *CSV*, *MS Project XML* (met de toelichting *Te openen in Microsoft Project. Volledige WBS-structuur.*), *Primavera P6 XML* en *Primavera P6 XER* (allebei met het label *Experimenteel*) en *IFC*. Na je keuze komt het bestand *Aanbouw woning.xml*: in de browser meldt de app dat het in je downloadmap staat, of je krijgt een opslagdialoog; in de desktopapp kies je zelf waar het komt. Het project zelf verandert niet.',
           'In het bestand staan de statusdatum, de voortgang en de baseline: de collega ziet dus niet alleen de planning, maar ook wat er sinds 7 juni gebeurd is. Het *Voortgangsblad* is er voor de andere kant op: een slank blad met alleen id, WBS, naam, datums en voltooiing, dat de uitvoerder kan invullen en dat je terugleest met *Voortgang bijwerken uit een blad*. Zo hoef je volgende week niet alles zelf te typen. Dat doe je in [Voortgang uit een spreadsheet importeren](docs://howto-voortgang-importeren).',
         ],
         panelOnly: [
-          'Wil je je project vergelijken? [Open het eindresultaat van deze tutorial](project://projects/nl/na-tut-7.ifc), dat hetzelfde is als dat van tutorial 6. De regels en opties staan in [Een rapport maken en afdrukken](docs://howto-rapport-maken-en-afdrukken), [Rapporttypes](docs://ref-rapporttypes), [De rapportageperiode kiezen](docs://howto-rapportageperiode-kiezen) en [Exporteren](docs://howto-exporteren). Wat de getallen betekenen, lees je in [Voortgang, statusdatum en baseline](docs://uitleg-voortgang). Het voortgangsblad voor de uitvoerder staat in [Voortgang uit een spreadsheet importeren](docs://howto-voortgang-importeren).',
+          'Wil je je project vergelijken? [Open het eindresultaat van deze tutorial](project://projects/nl/na-tut-7.ifc), dat hetzelfde is als dat van tutorial 6. De regels en opties staan in [Een rapport maken en afdrukken](docs://howto-rapport-maken-en-afdrukken), [Rapporttypes](docs://ref-rapporttypes), [De rapportageperiode kiezen](docs://howto-rapportageperiode-kiezen) en [Exporteren](docs://howto-exporteren). Wat de getallen betekenen, lees je in [Voortgang bijwerken](docs://howto-voortgang-bijwerken). Het voortgangsblad voor de uitvoerder staat in [Voortgang uit een spreadsheet importeren](docs://howto-voortgang-importeren).',
         ],
       },
     },
@@ -2923,28 +2847,28 @@ const TEXT_7 = {
       '# Reporting and sharing',
       '## What you build',
       'It is Monday 28 June 2027, site meeting. The client wants to know how things stand and what that means for the handover. You show two reports of the extension, the Progress report and the Variance, set the paper right, make a PDF of it and look at how to share the schedule itself with someone who uses a different planning program.',
-      'At the end you have a PDF of the Progress report on A4 landscape, and you know which numbers are in it: planned 28.7%, actual 25%, the handover on 31 August and a variance of 1 working day. You have seen that a report works out nothing new, but puts the calculation of tutorial 6 in a form you can hand out.',
+      'At the end you have a PDF of the Progress report on A4 landscape, and you know which numbers are in it: planned 31%, actual 25%, the handover on 31 August and a variance of 1 working day. You have seen that a report works out nothing new, but puts the calculation of tutorial 6 in a form you can hand out.',
       '## Starting point',
-      'You have finished tutorial 6: the project *House extension* with the baseline *Baseline*, the status date 28 June 2027 and the progress, calculated, with the handover on Tuesday 31 August 2027. If you have not, [open the result of tutorial 6](project://projects/en/na-tut-6.ifc). If the app then says *This file contains hour-based planning.*, click **Enable hour planning**.',
+      'You have finished tutorial 6: the project *House extension* with the baseline *Baseline*, the status date 28 June 2027 and the progress, calculated, with the handover on Tuesday 31 August 2027. If you have not, [open the result of tutorial 6](project://projects/en/na-tut-6.ifc).',
       'To walk through the steps in the app itself, click *Home › Tutorials › Tutorial 7* on the ribbon. A panel appears at the bottom right with one instruction at a time. **Show me** sets the step up for you, but here that is only possible for the first step, where it opens the result of tutorial 6 as a new tab if needed. A report choice, a paper size, a PDF and an export leave nothing behind in the project; the panel cannot see whether you have done them and an extension cannot do them for you. Those steps therefore end with **Done, next**. There is no **Start over** either: this tutorial does not change the project.',
     ],
     outro: [
       '## What you have learned',
       '- **A report does not calculate by itself, it shows the last calculation.** If your schedule has changed since that calculation, a table report starts with *The schedule changed since the last calculation — press Calculate (F5) for current values.* So calculate first, then report.',
-      '- **The Progress report measures in working days, not in tasks.** Planned 28.7% and actual 25% are weighted by the duration of the tasks: 12.375 and 10.75 of the 43.125 working days. The difference, 1.625 working days, is half of the foundation brickwork (1) and the hollow-core floor (0.625): because of the extra day of excavation those two are a working day behind.',
+      '- **The Progress report measures in working days, not in tasks.** Planned 31% and actual 25% are weighted by the duration of the tasks: 13.4 and 10.8 of the 43.2 working days. The difference, 2.6 working days, is half of the foundation brickwork (1), the hollow-core floor (0.6) and the first day of the inner cavity leaf (1): because of the extra day of excavation those are a working day behind.',
       '- **The Variance shows the same variance as the columns from tutorial 6**, per task and with a total: 19 tasks later, 0 earlier and a project end of +1 working day.',
       '- **The app remembers paper and options on this device, for all your projects, and they apply to all reports.** The paper is on A3 landscape by default; choose A4 before you export if that is your printer.',
       '- **A PDF is for reading, an export file is for working on.** The report always ends as a PDF: the app sends nothing to a printer. If a colleague wants to open the schedule itself, you export the project to another format via *File › Export*.',
-      'Want to compare your project? [Open the end result of this tutorial](project://projects/en/na-tut-7.ifc), which is the same as that of tutorial 6. The rules and options are in [Making and printing a report](docs://howto-rapport-maken-en-afdrukken), [Report types](docs://ref-rapporttypes), [Choosing the reporting period](docs://howto-rapportageperiode-kiezen) and [Exporting](docs://howto-exporteren). What the numbers mean is in [Progress, status date and baseline](docs://uitleg-voortgang). The progress sheet for the foreman is in [Importing progress from a spreadsheet](docs://howto-voortgang-importeren).',
+      'Want to compare your project? [Open the end result of this tutorial](project://projects/en/na-tut-7.ifc), which is the same as that of tutorial 6. The rules and options are in [Making and printing a report](docs://howto-rapport-maken-en-afdrukken), [Report types](docs://ref-rapporttypes), [Choosing the reporting period](docs://howto-rapportageperiode-kiezen) and [Exporting](docs://howto-exporteren). What the numbers mean is in [Updating progress](docs://howto-voortgang-bijwerken). The progress sheet for the foreman is in [Importing progress from a spreadsheet](docs://howto-voortgang-importeren).',
     ],
     steps: {
       startpunt: {
         title: 'The starting point',
         task: [
-          'Make sure the project *House extension* is open as tutorial 6 left it. If not, [open the result of tutorial 6](project://projects/en/na-tut-6.ifc). If the app says *This file contains hour-based planning.*, click **Enable hour planning**. Look at the status bar.',
+          'Make sure the project *House extension* is open as tutorial 6 left it. If not, [open the result of tutorial 6](project://projects/en/na-tut-6.ifc). Look at the status bar.',
         ],
         explain: [
-          'The status bar says *End: 31-08-2027* and *Critical path: 10 tasks, 47 work days*, and there is no *Out of date* message. That is the situation for the reports: the last calculation, with the progress of 28 June and the baseline.',
+          'The status bar says *End: 31-08-2027 12:00* and *Critical path: 11 tasks, 47 work days*, and there is no *Out of date* message. That is the situation for the reports: the last calculation, with the progress of 28 June and the baseline.',
           'A report does not calculate by itself. It shows what the last calculation produced. That is why it is good that the schedule is not out of date here: the numbers in the reports are then current.',
         ],
       },
@@ -2954,18 +2878,18 @@ const TEXT_7 = {
           'Click the *Report* tab, or press Ctrl+P.',
         ],
         explain: [
-          'On the left is the **Report** column with a list for the report type at the top, below it a summary and the settings. On the right is the preview, and what you see there ends up in the PDF. The report type is on *Gantt chart*, the schedule as a bar chart for paper; if it is on another report, that is no problem.',
-          'Under **Summary** it says *Tasks: 27*, *Leaf tasks: 23*, *Critical: 10* and *Relations: 24*. The 27 tasks are the 23 leaf tasks, the tasks without subtasks, plus the four phases. The 10 critical tasks are the same 10 as in the status bar.',
+          'On the left is a column with a list for the report type at the top, below it the report settings in five numbered steps, from *Tasks and grouping* to *Header and footer*, and at the bottom the file name and the **Export PDF** button. On the right is the preview, and what you see there ends up in the PDF. The report type is on *Gantt chart*, the schedule as a bar chart for paper; if it is on another report, that is no problem.',
+          'Step 1, *Tasks and grouping*, is open. Next to *All tasks* it says 27: the 23 tasks plus the four phases. Under step 4, *Page*, it says *A3 landscape*, the paper the app chooses by default.',
         ],
       },
       variance: {
         title: 'The Variance: what has moved?',
         task: [
-          'In the list at the top of the **Report** column, choose the report **Variance**.',
+          'In the list at the top left, which now says *Gantt chart*, choose the report **Variance**.',
         ],
         explain: [
           'The Variance report puts the current schedule next to the baseline. Per task it shows the baseline dates, the current dates and the difference in working days, with the status *On schedule* or *Later*. On the left the Summary says *Tasks 23*, *Later 19*, *Earlier 0* and *Project end: +1 work days*.',
-          'The four preparation tasks are *On schedule*. Excavate foundation trench is *Later* with 0 at the start and +1 at the finish, and all tasks after it have +1 at start and finish, up to and including Handover: 30-08-2027 in the baseline, 31-08-2027 now. Those are the same numbers as the variance columns from tutorial 6: the Finish variance you opened there, and the Start variance next to it. The 19 tasks that are later: everything except the four of the preparation.',
+          'The four preparation tasks are *On schedule*. Excavate foundation trench is *Later* with 0 at the start and +1 at the finish, and all tasks after it finish a working day later, up to and including Handover: 30-08-2027 in the baseline, 31-08-2027 12:00 now. At the start it differs: the reinforcement, the inspection, the pour, the cavity leaves, the roof elements, the roofing and the Handover are at +1, the foundation brickwork and the hollow-core floor at +2, and the window frames up to and including the snagging at 0. The variance counts days, not hours: those tasks start a few hours later than in the baseline, but on the same day. Those are the same numbers as the variance columns from tutorial 6: the Finish variance you opened there, and the Start variance next to it. The 19 tasks that are later: everything except the four of the preparation.',
         ],
       },
       voortgangsrapport: {
@@ -2975,7 +2899,7 @@ const TEXT_7 = {
         ],
         explain: [
           'On the left and at the top of the report are the key figures. *Status date 28-06-2027*, *Baseline finish 30-08-2027*, *Forecast finish 31-08-2027* and *Δ finish (wd) +1*: the handover is a working day later than agreed. Below that *Complete 8 / 23*, *In progress 1* and *Not started 14*, and lists of the tasks per group.',
-          '*Planned (baseline)* is 28.7% and *Actual* is 25%. Both are weighted by working days: the 23 tasks weigh 43.125 working days together (a milestone weighs 0 and a task in hours counts in proportion to the 8-hour working day). According to the baseline, tasks of 12.375 working days should have been finished on 28 June: 4 for the preparation, 2 for the excavation, 3 for the reinforcement, 0.75 for the pour, 2 for the foundation brickwork and 0.625 for the hollow-core floor. In reality 10.75 is done: 4 + 2 + 3 + 0.75 and half of the brickwork, 1. That is 12.375 ÷ 43.125 = 28.7% and 10.75 ÷ 43.125 = 24.9%, which the report shows as 25%.',
+          '*Planned (baseline)* is 31% and *Actual* is 25%. Both are weighted by working days: the 23 tasks weigh 43.2 working days together (a milestone weighs 0 and a task in hours counts in proportion to the 8-hour working day, rounded to a tenth: 6h counts as 0.8, 5h as 0.6). According to the baseline, tasks of 13.4 working days should have been finished on 28 June: 4 for the preparation, 2 for the excavation, 3 for the reinforcement, 0.8 for the pour, 2 for the foundation brickwork, 0.6 for the hollow-core floor and 1 of the 5 days of the inner cavity leaf, which the baseline let start on 28 June. In reality 10.8 is done: 4 + 2 + 3 + 0.8 and half of the brickwork, 1. That is 13.4 ÷ 43.2 = 31% and 10.8 ÷ 43.2 = 25%.',
           'The report looks at a period: by default *Last month*, here 29-05-2027 – 28-06-2027, up to and including the status date, with a look ahead until 29-07-2027. The lists *Completed in the past period* and *Starting in the next period* hang on that. How to adjust the period is in [Choosing the reporting period](docs://howto-rapportageperiode-kiezen).',
         ],
       },
@@ -2995,8 +2919,8 @@ const TEXT_7 = {
           'Click **Export PDF** at the bottom of the left column. If you do not see the button, scroll the column down.',
         ],
         explain: [
-          'The app makes a PDF of what you see in the preview: *House extension-voortgang.pdf*, three pages on A4 landscape. In the desktop app you choose in a save dialog where the file goes. In the browser, your browser puts it in the downloads folder, or asks first where it should go; the app itself reports nothing, so look in your browser\'s downloads.',
-          'A report always ends as a PDF: the app sends nothing to a printer. You print that PDF with your PDF reader, or mail it on. If you want the Variance too, choose it and click **Export PDF**: that gives *House extension-afwijkingen.pdf*, one page, also A4 landscape.',
+          'The app makes a PDF of what you see in the preview: *House extension-progress.pdf*, three pages on A4 landscape. In the desktop app you choose in a save dialog where the file goes. In the browser, your browser puts it in the downloads folder, or asks first where it should go; the app itself reports nothing, so look in your browser\'s downloads.',
+          'A report always ends as a PDF: the app sends nothing to a printer. You print that PDF with your PDF reader, or mail it on. If you want the Variance too, choose it and click **Export PDF**: that gives *House extension-variance.pdf*, one page, also A4 landscape.',
         ],
       },
       delen: {
@@ -3005,11 +2929,11 @@ const TEXT_7 = {
           'A PDF is for reading. For a colleague who wants to open the schedule itself, in another program, you export the project. Click the *File* tab and then **Export**. Choose **MS Project XML**.',
         ],
         explain: [
-          'The export screen shows the formats: *Progress sheet (Excel)*, *Progress sheet (CSV)*, *CSV (semicolon-separated)*, *MS Project XML* (described as *Opens in Microsoft Project. Full WBS structure.*), *Primavera P6 XML* and *IFC 4x3*. After your choice the file *House extension.xml* appears: in the browser the app reports that it is in your downloads folder, or you get a save dialog; in the desktop app you choose where it goes. The project itself does not change.',
+          'The export screen shows the formats: *Progress sheet (Excel)*, *CSV*, *MS Project XML* (described as *Opens in Microsoft Project. Full WBS structure.*), *Primavera P6 XML* and *Primavera P6 XER* (both marked *Experimental*) and *IFC*. After your choice the file *House extension.xml* appears: in the browser the app reports that it is in your downloads folder, or you get a save dialog; in the desktop app you choose where it goes. The project itself does not change.',
           'The file holds the status date, the progress and the baseline: your colleague sees not only the schedule, but also what has happened since 7 June. The *Progress sheet* is for the other direction: a slim sheet with only id, WBS, name, dates and completion, which the foreman can fill in and which you read back with *Update progress from a spreadsheet*. That way you do not have to type everything yourself next week. You do that in [Importing progress from a spreadsheet](docs://howto-voortgang-importeren).',
         ],
         panelOnly: [
-          'Want to compare your project? [Open the end result of this tutorial](project://projects/en/na-tut-7.ifc), which is the same as that of tutorial 6. The rules and options are in [Making and printing a report](docs://howto-rapport-maken-en-afdrukken), [Report types](docs://ref-rapporttypes), [Choosing the reporting period](docs://howto-rapportageperiode-kiezen) and [Exporting](docs://howto-exporteren). What the numbers mean is in [Progress, status date and baseline](docs://uitleg-voortgang). The progress sheet for the foreman is in [Importing progress from a spreadsheet](docs://howto-voortgang-importeren).',
+          'Want to compare your project? [Open the end result of this tutorial](project://projects/en/na-tut-7.ifc), which is the same as that of tutorial 6. The rules and options are in [Making and printing a report](docs://howto-rapport-maken-en-afdrukken), [Report types](docs://ref-rapporttypes), [Choosing the reporting period](docs://howto-rapportageperiode-kiezen) and [Exporting](docs://howto-exporteren). What the numbers mean is in [Updating progress](docs://howto-voortgang-bijwerken). The progress sheet for the foreman is in [Importing progress from a spreadsheet](docs://howto-voortgang-importeren).',
         ],
       },
     },
@@ -3152,8 +3076,8 @@ const STEP_IMAGES = {
   },
   [TUTORIAL_3_ID]: {
     bouwvak: [{ file: 'tut-3-feestdagen-genereren', at: 'task', alt: {
-      nl: 'Feestdagen genereren in het venster Kalenders: land Nederland, bouwvak Midden gekozen, de regel 41 feestdagen, 2026–2030 en de knop Genereren.',
-      en: 'Generate holidays in the Calendars window: country Netherlands, construction holiday Central selected, the line 41 holidays, 2026–2030 and the Generate button.',
+      nl: 'Feestdagen genereren in het venster Kalenders: land Nederland, bouwvak Midden gekozen, de regel 24 feestdagen, 2026–2028 en de knop Genereren.',
+      en: 'Generate holidays in the Calendars window: country Netherlands, construction holiday Central selected, the line 24 holidays, 2026–2028 and the Generate button.',
     } }],
     berekenen: [{ file: 'tut-3-bouwvak-constraint', at: 'explain', alt: {
       nl: 'De Gantt na Bereken: het grijze blok Bouwvak (Midden) in augustus, het kritieke pad in rood vanaf Kozijnen plaatsen, de taken daarvoor blauw met speling, en Schilderwerk dat over de bouwvak heen loopt.',
@@ -3165,13 +3089,9 @@ const STEP_IMAGES = {
     } }],
   },
   [TUTORIAL_4_ID]: {
-    urenplanning: [{ file: 'tut-4-urenplanning', at: 'task', alt: {
-      nl: 'Het venster Instellingen op het tabblad Planning: onder Urenplanning staan Urenplanning inschakelen en Gemengde dag/uur-planning toestaan aan.',
-      en: 'The Settings window on the Planning tab: under Hour planning, Enable hour planning and Allow mixed day/hour planning are on.',
-    } }],
     berekenen: [{ file: 'tut-4-kloktijden', at: 'explain', alt: {
-      nl: 'De tabel na Bereken, met bredere kolommen Start en Einde: Fundering storten 18-06-2027 07:00 tot 14:00, Kanaalplaatvloer leggen 28-06-2027 07:00 tot 12:00 en Dakelementen plaatsen 06-07-2027 07:00 tot 14:00, met 3,25d en 3,38d totale speling.',
-      en: 'The table after Calculate, with wider Start and Finish columns: Pour foundation 18-06-2027 07:00 to 14:00, Lay hollow-core floor 28-06-2027 07:00 to 12:00 and Place roof elements 06-07-2027 07:00 to 14:00, with 3.25d and 3.38d total float.',
+      nl: 'De tabel na Bereken, met bredere kolommen Start en Einde: Fundering storten 18-06-2027 tot 18-06-2027 14:00, Kanaalplaatvloer leggen 25-06-2027 14:00 tot 28-06-2027 10:00 en Dakelementen plaatsen 05-07-2027 10:00 tot 06-07-2027 08:00. Alle taken hebben 3,88d totale speling, behalve Buitenspouwblad metselen met 5,63d.',
+      en: 'The table after Calculate, with wider Start and Finish columns: Pour foundation 18-06-2027 to 18-06-2027 14:00, Lay hollow-core floor 25-06-2027 14:00 to 28-06-2027 10:00 and Place roof elements 05-07-2027 10:00 to 06-07-2027 08:00. Every task has 3.88d total float, except Build outer cavity leaf with 5.63d.',
     } }],
   },
   [TUTORIAL_5_ID]: {
@@ -3202,12 +3122,12 @@ const STEP_IMAGES = {
       en: 'The Baselines window with one baseline, Baseline, with the dot under Active.',
     } }],
     metselwerk: [{ file: 'tut-6-voortgang', at: 'explain', alt: {
-      nl: 'De tabel met de kolommen Voortgang, Werkelijke start en Werkelijke einde ingevuld: de acht taken van de voorbereiding en de fundering op 100 %, Funderingsmetselwerk op 50 % met alleen een werkelijke start.',
+      nl: 'De tabel met de kolommen Voortgang, Werkelijke start en Werkelijk einde ingevuld: de acht taken van de voorbereiding en de fundering op 100 %, Funderingsmetselwerk op 50 % met alleen een werkelijke start.',
       en: 'The table with the Progress, Actual start and Actual finish columns filled in: the eight tasks of the preparation and the foundations at 100%, Foundation brickwork at 50% with only an actual start.',
     } }],
     'afwijking-gantt': [{ file: 'tut-6-afwijking-gantt', at: 'explain', alt: {
-      nl: 'De Gantt na Bereken: onder elke balk de grijze balk van de baseline, de oranje statusdatumlijn op 28 juni, en vanaf het ontgraven ligt elke taak een werkdag rechts van zijn baseline.',
-      en: 'The Gantt after Calculate: below every bar the grey baseline bar, the orange status date line on 28 June, and from the excavation onwards every task lies a working day to the right of its baseline.',
+      nl: 'De Gantt na Bereken: onder elke balk de grijze balk van de baseline, de oranje statusdatumlijn op 28 juni, en vanaf het ontgraven ligt elke taak rechts van zijn baseline.',
+      en: 'The Gantt after Calculate: below every bar the grey baseline bar, the orange status date line on 28 June, and from the excavation onwards every task lies to the right of its baseline.',
     } }],
   },
   [TUTORIAL_7_ID]: {
@@ -3216,8 +3136,8 @@ const STEP_IMAGES = {
       en: 'The Variance report: on the left Tasks 23, Later 19, Earlier 0 and Project end: +1 work days; on the right per task the baseline dates, the current dates, the variance and the status.',
     } }],
     voortgangsrapport: [{ file: 'tut-7-voortgangsrapport', at: 'explain', alt: {
-      nl: 'Het Voortgangsrapport: statusdatum 28-06-2027, baseline-einde 30-08-2027, prognose-einde 31-08-2027, Δ einde +1, gepland 28,7 % en werkelijk 25 %, met daaronder de takenlijsten per groep.',
-      en: 'The Progress report: status date 28-06-2027, baseline finish 30-08-2027, forecast finish 31-08-2027, Δ finish +1, planned 28.7% and actual 25%, with the task lists per group below.',
+      nl: 'Het Voortgangsrapport: statusdatum 28-06-2027, baseline-einde 30-08-2027, prognose-einde 31-08-2027, Δ einde +1, gepland 31 % en werkelijk 25 %, met daaronder de takenlijsten per groep.',
+      en: 'The Progress report: status date 28-06-2027, baseline finish 30-08-2027, forecast finish 31-08-2027, Δ finish +1, planned 31% and actual 25%, with the task lists per group below.',
     } }],
   },
 };
@@ -3289,11 +3209,6 @@ function buildGuide(def) {
  * dan staan, en de gebruiker krijgt uitleg in plaats van een stille klik.
  */
 function startTutorial(api, def) {
-  if (def.id === TUTORIAL_4_ID) {
-    // Vangnet van de urenplanningstap: onthoud welke schakelaars al aan stonden. Geblokkeerde opslag laat
-    // dit leeg; de controle gooit dan zelf (en valt terug op "Klaar, volgende").
-    try { trueSettingsSeen = trueSettingKeys(); } catch { trueSettingsSeen = null; }
-  }
   try {
     api.help.startGuide(buildGuide(def));
   } catch (error) {
