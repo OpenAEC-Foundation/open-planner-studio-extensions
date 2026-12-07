@@ -536,7 +536,7 @@ const deadlineCalculated = (api, date) => constraintCalculated(api) && deadlineI
 // `na-tut-4` en `na-tut-5` van de generator en uit wat-als-berekeningen op die standen (zie README).
 //
 // WAT DE EXTENSIE-API HIER NIET KAN, en wat daarvan het gevolg is:
-//   • De instelling Urenplanning (en Toon werkregels en werk) is een instelling van de app, geen
+//   • De instelling Urenplanning (en Taaktypes gebruiken) is een instelling van de app, geen
 //     documentdata. `api.data` kent geen instellingen. Tutorial 4 stap "Urenplanning aanzetten" leest de
 //     bewaarde instelling (`ops-enableHourPlanning` in localStorage, zie settingsRegistry van de app) en
 //     heeft geen Toon mij.
@@ -1835,13 +1835,13 @@ const TEXT_5 = {
       werkregel: {
         title: 'De werkregel: Vast werk',
         task: [
-          'Zet eerst de werkregel in beeld: klik op *Instellingen › Project › Instellingen*, open het tabblad **Planning** en zet onder **Berekenen** het vinkje bij **Toon werkregels en werk** aan. Sluit het venster met **Sluiten**.',
-          'Het stucwerk gaat straks met twee stukadoors werken. Selecteer **Stucwerk** (4.2) in de takenlijst. Kies in *Eigenschappen* bij **Werkregel** de regel **Vast werk**.',
-          '**Toon mij** opent hier, als nieuw tabblad, het project waarin het stucwerk al op Vast werk staat en ook de tweede stukadoor uit de volgende stap al is ingezet, berekend. Een werkregel instellen kan het paneel zelf niet. Het vinkje bij Toon werkregels en werk is een instelling van de app: dat zet je zelf aan.',
+          'Zet eerst de werkregel in beeld: klik op *Instellingen › App-instellingen* (groep Project), kies links **Planning** en zet het vinkje bij **Taaktypes gebruiken** aan. Sluit het venster met **Sluiten**. De app noemt een werkregel een *taaktype*.',
+          'Het stucwerk gaat straks met twee stukadoors werken. Selecteer **Stucwerk** (4.2) in de takenlijst. Kies in *Eigenschappen* bij **Taaktype** de regel **Vast werk**.',
+          '**Toon mij** opent hier, als nieuw tabblad, het project waarin het stucwerk al op Vast werk staat en ook de tweede stukadoor uit de volgende stap al is ingezet, berekend. Een werkregel instellen kan het paneel zelf niet. Het vinkje bij Taaktypes gebruiken is een instelling van de app: dat zet je zelf aan.',
         ],
         explain: [
-          'Onder het veld Werkregel staat nu *Beschermd: werk (duur volgt de inzet)*. Er is nog niets veranderd: Stucwerk duurt nog 4d en de planning is niet verouderd. Een werkregel doet pas iets bij je eerstvolgende wijziging. Wel legt de app nu het werk vast, zodat er iets is om te beschermen: 4 dagen × 1 stukadoor × 8 uur is 32 uur. Het staat onder **Toewijzingen** bij **Werk (rest)**.',
-          'De werkregel bepaalt wat de app aanpast als je de duur, de inzet of het werk wijzigt. Bij **Vast werk** blijft het werk staan en volgt de duur de inzet. Meer: [Werkregels: duur, inzet en werk](docs://uitleg-werkregels).',
+          'Het veld Taaktype staat nu op Vast werk, en Stucwerk duurt nu 32u in plaats van 4d. Het stucwerk is niet langer of korter geworden: Vast werk rekent in uren en legt het werk vast, zodat er iets is om te beschermen: 4 dagen × 1 stukadoor × 8 uur is 32 uur. Het staat onder **Toewijzingen** in de kolom **Werk (u)**. Omdat de duur nu in uren staat, meldt de statusbalk *Verouderd — herbereken (F5)*.',
+          'De werkregel bepaalt wat de app aanpast als je de duur, de inzet of het werk wijzigt. Bij **Vast werk** blijft het werk staan en volgt de duur de inzet; het rondje met de i naast het veld zegt dat ook. Meer: [Taaktype kiezen](docs://uitleg-werkregels).',
         ],
       },
       'tweede-stukadoor': {
@@ -1981,13 +1981,13 @@ const TEXT_5 = {
       werkregel: {
         title: 'The work rule: Fixed work',
         task: [
-          'First make the work rule visible: click *Settings › Project › Settings*, open the **Planning** tab and tick **Show work rules and work** under **Calculation**. Close the window with **Close**.',
-          'The plastering is going to be done with two plasterers. Select **Plastering** (4.2) in the task list. In *Properties*, choose the rule **Fixed work** at **Work rule**.',
-          '**Show me** opens, as a new tab, the project in which the plastering is already on Fixed work and the second plasterer from the next step is already in place, calculated. The guide cannot set a work rule itself. The Show work rules and work tick box is a setting of the app: you turn that on yourself.',
+          'First make the work rule visible: click *Settings › App settings* (Project group), choose **Scheduling** on the left and tick **Use task types**. Close the window with **Close**. The app calls a work rule a *task type*.',
+          'The plastering is going to be done with two plasterers. Select **Plastering** (4.2) in the task list. In *Properties*, choose the rule **Fixed work** at **Task type**.',
+          '**Show me** opens, as a new tab, the project in which the plastering is already on Fixed work and the second plasterer from the next step is already in place, calculated. The guide cannot set a work rule itself. The Use task types tick box is a setting of the app: you turn that on yourself.',
         ],
         explain: [
-          'Under the Work rule field it now says *Protected: work (duration follows units)*. Nothing has changed yet: Plastering still takes 4d and the schedule is not out of date. A work rule only does something at your next change. What the app does now is fix the work, so that there is something to protect: 4 days × 1 plasterer × 8 hours is 32 hours. It is shown under **Assignments**, at **Work (rem.)**.',
-          'The work rule decides what the app adjusts when you change the duration, the units or the work. With **Fixed work** the work stays put and the duration follows the units. More: [Work rules: duration, units and work](docs://uitleg-werkregels).',
+          'The Task type field is now on Fixed work, and Plastering now takes 32h instead of 4d. The plastering has not become longer or shorter: Fixed work counts in hours and fixes the work, so that there is something to protect: 4 days × 1 plasterer × 8 hours is 32 hours. It is shown under **Assignments**, in the **Work (h)** column. Because the duration is now in hours, the status bar says *Out of date — recalculate (F5)*.',
+          'The work rule decides what the app adjusts when you change the duration, the units or the work. With **Fixed work** the work stays put and the duration follows the units; the circled i next to the field says so too. More: [Choosing a task type](docs://uitleg-werkregels).',
         ],
       },
       'tweede-stukadoor': {
@@ -3180,8 +3180,8 @@ const STEP_IMAGES = {
       en: 'The resource panel with the five resources: Carpentry crew (Crew, 1), Bricklayer (Labor, 1), Mobile crane (Equipment, 1), Plasterer (Subcontractor, 2) and Concrete (Material, 50, unit m³).',
     } }],
     werkregel: [{ file: 'tut-5-werkregel', at: 'explain', panel: true, alt: {
-      nl: 'In Eigenschappen staat het veld Werkregel op Vast werk, met eronder Beschermd: werk (duur volgt de inzet).',
-      en: 'In Properties the Work rule field is on Fixed work, with Protected: work (duration follows units) below it.',
+      nl: 'In Eigenschappen staat het veld Taaktype op Vast werk.',
+      en: 'In Properties the Task type field is on Fixed work.',
     } }],
     histogram: [{ file: 'tut-5-histogram-kraan', at: 'explain', alt: {
       nl: 'Het histogram met links de resourcelijst en Mobiele kraan gekozen: twee smalle balken die niet tot de bovenkant van de schaal (1 eenheden) reiken.',
