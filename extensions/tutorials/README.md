@@ -378,10 +378,11 @@ bestand en 48 MiB samen.
 
 ### Versie en bestaande installaties
 
-De bron levert patchversie **1.2.2** (tutorial 5, stap *De werkregel: Vast werk*, volgt de app-instelling
-*Taaktypes gebruiken* en het veld *Taaktype*; issue OpenAEC-Foundation/open-planner-studio#1616). De bestaande
-`tutorials-1.2.0.zip` en `tutorials-1.2.1.zip` blijven intact; de nieuwe URL wordt
-`https://raw.githubusercontent.com/OpenAEC-Foundation/open-planner-studio-extensions/main/extensions/tutorials/tutorials-1.2.2.zip`.
+De bron levert patchversie **1.2.3**. 1.2.2 liet tutorial 5, stap *De werkregel: Vast werk*, de app-instelling
+*Taaktypes gebruiken* en het veld *Taaktype* volgen (issue OpenAEC-Foundation/open-planner-studio#1616); 1.2.3 zet
+stap *Een tweede stukadoor* daarop gelijk (16u in plaats van 32u). De bestaande `tutorials-1.2.0.zip`, `tutorials-1.2.1.zip`
+en `tutorials-1.2.2.zip` blijven intact; de nieuwe URL wordt
+`https://raw.githubusercontent.com/OpenAEC-Foundation/open-planner-studio-extensions/main/extensions/tutorials/tutorials-1.2.3.zip`.
 Dat geeft de nieuwe bytes een eigen versie en download-URL. De catalogus en het ZIP-manifest moeten
 exact hetzelfde id en versienummer hebben: de app weigert een verschil. `minAppVersion` blijft `2026.10.0`.
 
@@ -391,7 +392,7 @@ hetzelfde id na toestemming), of de oude extensie verwijderen en opnieuw via de 
 De catalogus heeft een app-cache van 30 minuten. Dit PR verandert die app-routes niet.
 
 PR #6 bevat andere tutorialcorrecties en wijzigt nog pakket 1.2.0. Hij wordt hier niet meegenomen.
-Als die wijziging later wordt geïntegreerd, moeten de broncorrecties van 1.2.1 en 1.2.2 behouden blijven
+Als die wijziging later wordt geïntegreerd, moeten de broncorrecties van 1.2.1 tot en met 1.2.3 behouden blijven
 en moet CI opnieuw uit de uiteindelijke gezamenlijke bron pakken; een eerdere ZIP is dan niet voldoende.
 
 ### Workflow en artefact

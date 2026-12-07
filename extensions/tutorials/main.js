@@ -1851,7 +1851,7 @@ const TEXT_5 = {
           '**Toon mij** opent hier, als nieuw tabblad, het project met het stucwerk op Vast werk en twee stukadoors, al berekend: dan is ook de volgende stap, Rekenen, gedaan.',
         ],
         explain: [
-          'Stucwerk duurt nu 2d in plaats van 4d, en de statusbalk meldt weer *Verouderd — herbereken (F5)*. Het werk is gelijk gebleven: 4 dagen × 1 stukadoor × 8 uur is 32 uur, en met twee stukadoors per dag is dat 2 werkdagen.',
+          'Stucwerk duurt nu 16u in plaats van 32u: 2 werkdagen van 8 uur in plaats van 4. De statusbalk meldt nog steeds *Verouderd — herbereken (F5)*. Het werk is gelijk gebleven: onder **Werk (u)** staat nog 32 uur, en met twee stukadoors per dag is dat 16 uur, 2 werkdagen.',
           'Onder de standaardregel *Vaste duur en inzet* was het stucwerk 4 werkdagen blijven duren en was het werk verdubbeld naar 64 uur: je betaalt dan twee stukadoors voor hetzelfde werk. Onder Vast werk volgt de duur de inzet.',
         ],
       },
@@ -1997,7 +1997,7 @@ const TEXT_5 = {
           '**Show me** opens, as a new tab, the project with the plastering on Fixed work and two plasterers, already calculated: then the next step, Calculating, is done as well.',
         ],
         explain: [
-          'Plastering now takes 2d instead of 4d, and the status bar says *Out of date — recalculate (F5)* again. The work stayed the same: 4 days × 1 plasterer × 8 hours is 32 hours, and with two plasterers per day that is 2 working days.',
+          'Plastering now takes 16h instead of 32h: 2 working days of 8 hours instead of 4. The status bar still says *Out of date — recalculate (F5)*. The work stayed the same: **Work (h)** still shows 32 hours, and with two plasterers per day that is 16 hours, 2 working days.',
           'Under the default rule *Fixed duration and units* the plastering would have kept taking 4 working days and the work would have doubled to 64 hours: you would pay two plasterers for the same work. Under Fixed work the duration follows the units.',
         ],
       },
