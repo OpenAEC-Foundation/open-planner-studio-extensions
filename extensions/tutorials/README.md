@@ -284,11 +284,11 @@ motor ze, dan wordt `tests/planning/check-tutorial-project.ts` in de app rood; p
   statusdatum), Kanaalplaatvloer di 29 jun 07:00–12:00 (baseline vr 25 jun 14:00 – ma 28 jun 10:00). Zonder
   voortgang, alleen met statusdatum en Bereken: alles wat niet begonnen is schuift naar 28 jun, oplevering 20
   sep 10:00, *1 deadline(s) overschreden*.
-  Variance (alle bladtaken): 19 *Later*, 0 *Eerder*, 4 *Op schema*, *Projecteinde: +1 werkdagen*. De kolommen Δ
-  start en Δ einde tellen werkdagen tussen datums, niet uren: ontgraven 0 / +1; wapening, inspectie, stort,
-  spouwbladen, dakelementen en dakbedekking +1 / +1; funderingsmetselwerk en kanaalplaatvloer +2 / +1; kozijnen t/m
-  opleverpunten 0 / +1; Oplevering +1 / +1. Voortgangsrapport: statusdatum 28-06-2027, periode 29-05-2027 –
-  28-06-2027, vooruitblik t/m 29-07-2027, baseline-einde 30-08-2027, prognose-einde 31-08-2027, Δ einde +1, gepland
+  Variance (alle bladtaken): 19 *Later*, 0 *Eerder*, 4 *Op schema*, *Projecteinde: +0,6 werkdagen*. De kolommen Δ
+  start en Δ einde tellen werkminuten op de projectkalender en tonen werkdagen van 8 uur met één decimaal (app-ADR
+  1420): ontgraven 0 / +1; wapening, inspectie, stort +1 / +1; funderingsmetselwerk, kanaalplaatvloer, spouwbladen,
+  dakelementen en dakbedekking +1,3 / +1,3 (10 werkuren); kozijnen t/m Oplevering +0,6 / +0,6 (5 werkuren). Voortgangsrapport: statusdatum 28-06-2027, periode 29-05-2027 –
+  28-06-2027, vooruitblik t/m 29-07-2027, baseline-einde 30-08-2027, prognose-einde 31-08-2027, Δ einde +0,6, gepland
   31 % (13,4 van 43,2 werkdagen, waarvan 1 van de 5 dagen binnenspouwblad dat volgens de baseline op 28 jun begon),
   werkelijk 25 % (10,8), 8 / 23 voltooid, 1 in uitvoering, 14 niet gestart, 11 kritiek. PDF (A4 liggend):
   `<project>-voortgang.pdf` (en `-progress.pdf`) en `<project>-afwijkingen.pdf` (en `-variance.pdf`). Een export
@@ -380,15 +380,16 @@ bestand en 48 MiB samen.
 
 ### Versie en bestaande installaties
 
-De bron levert versie **1.3.0**. 1.2.2 tot en met 1.2.4 zetten tutorial 5 gelijk met de app (issue
+De bron levert versie **1.3.1**. 1.2.2 tot en met 1.2.4 zetten tutorial 5 gelijk met de app (issue
 OpenAEC-Foundation/open-planner-studio#1616). 1.3.0 loopt alle zeven tutorials na tegen de app op `main`, nl en en:
 tutorial 4 verliest de stap *Urenplanning aanzetten* (de instelling bestaat niet meer) en volgt de kloktijden van
 nu; tutorial 2, 3, 6 en 7 krijgen de huidige labels, getallen en gidslinks; tutorial 5 een controle die het
 stucwerk in uren herkent; tutorial 1 legt uit waarom een losse startmijlpaal aan het einde van de dag staat; de
 zinnen dat één klik de cursor achter de oude waarde zet zijn weg; alle beelden en alle 36 projectbestanden komen
-opnieuw uit de app. De bestaande ZIP's 1.2.0 tot en
-met 1.2.4 blijven intact; de nieuwe URL wordt
-`https://raw.githubusercontent.com/OpenAEC-Foundation/open-planner-studio-extensions/main/extensions/tutorials/tutorials-1.3.0.zip`.
+opnieuw uit de app. 1.3.1 volgt de baselineafwijking in werkminuten (app-ADR 1420): tutorial 6 en 7 noemen
+de afwijking in werkdagen met één decimaal (+0,6 bij de oplevering, 1,3 en 0,6 bij de taken). De bestaande ZIP's
+1.2.0 tot en met 1.3.0 blijven intact; de nieuwe URL wordt
+`https://raw.githubusercontent.com/OpenAEC-Foundation/open-planner-studio-extensions/main/extensions/tutorials/tutorials-1.3.1.zip`.
 Dat geeft de nieuwe bytes een eigen versie en download-URL. De catalogus en het ZIP-manifest moeten
 exact hetzelfde id en versienummer hebben: de app weigert een verschil. `minAppVersion` blijft `2026.10.0`.
 
