@@ -2334,7 +2334,7 @@ const STEP_LOGIC_5 = {
 // ══════════════════════════════════════════════════════════════════════════════════════════════
 //
 // Tutorial 6 werkt op `na-tut-5`, tutorial 7 op `na-tut-6`. De getallen in de tekst (28 juni, 31 augustus 12:00, 11 taken,
-// 47 werkdagen, 81 %, 30,1 % en 24,9 %, …) komen uit de stand `na-tut-6` van de generator en uit de rapporten van de
+// 47 werkdagen, 80,6 %, 30,1 % en 24,9 %, …) komen uit de stand `na-tut-6` van de generator en uit de rapporten van de
 // draaiende app (zie README). De voortgang die tutorial 6 laat invullen is precies die van `na-tut-6`: in de doorloop
 // geeft hij na Bereken voor alle 23 taken dezelfde vroege datums, speling en kritiekheid als dat bestand.
 //
@@ -2567,9 +2567,9 @@ const TEXT_6 = {
           'Klik op *Tabel › Planning › Bereken*, of druk op F5. Staat *Automatisch berekenen* aan, dan heeft de app al gerekend en is deze stap al gedaan.',
         ],
         explain: [
-          'De statusbalk zegt *Einde: 31-08-2027 12:00* en *Kritiek pad: 11 taken, 47 werkdagen*. De oplevering staat op dinsdag 31 augustus om 12:00, 5 werkuren later dan de baseline van maandag 30 augustus 16:00. In de tabel staan de acht voltooide taken op 100% en niet kritiek: een voltooide taak staat vast op zijn werkelijke datums en kan de oplevering niet meer bepalen. De fase Voorbereiding staat nu op 100% en Fundering op 81%.',
+          'De statusbalk zegt *Einde: 31-08-2027 12:00* en *Kritiek pad: 11 taken, 47 werkdagen*. De oplevering staat op dinsdag 31 augustus om 12:00, 5 werkuren later dan de baseline van maandag 30 augustus 16:00. In de tabel staan de acht voltooide taken op 100% en niet kritiek: een voltooide taak staat vast op zijn werkelijke datums en kan de oplevering niet meer bepalen. De fase Voorbereiding staat nu op 100% en Fundering op 80,6%.',
           'Waarom later? Het ontgraven had 5 werkuren speling: zoveel ruimte zat er tot de kozijnen, die niet vóór 14 juli mogen beginnen. Het duurde een hele werkdag langer, dus schoven de wapening, de keuring en de stort een werkdag op. Het funderingsmetselwerk begon vrijdag 25 juni; zijn balk loopt tot maandag 28 juni, de statusdatum: het restwerk van 1 werkdag. De kanaalplaatvloer volgt op dinsdag 29 juni tot 12:00; in de baseline was hij maandag 28 juni om 10:00 klaar. Van die vertraging vangt de speling 5 werkuren op, de rest schuift de oplevering op: dinsdag 31 augustus 12:00 in plaats van maandag 30 augustus 16:00.',
-          'De 81% van Fundering is een gewogen gemiddelde: de taken erin wegen samen 8,375 werkdagen (2 + 3 + 0,75 + 2 + 0,625; een mijlpaal weegt 0 en een taak in uren telt naar rato van de werkdag van 8 uur) en daarvan is 6,75 gedaan (2 + 3 + 0,75 + de helft van 2).',
+          'De 80,6% van Fundering is een gewogen gemiddelde: de taken erin wegen samen 8,375 werkdagen (2 + 3 + 0,75 + 2 + 0,625; een mijlpaal weegt 0 en een taak in uren telt naar rato van de werkdag van 8 uur) en daarvan is 6,75 gedaan (2 + 3 + 0,75 + de helft van 2).',
         ],
       },
       'afwijking-gantt': {
@@ -2707,9 +2707,9 @@ const TEXT_6 = {
           'Click *Table › Schedule › Calculate*, or press F5. If *Calculate automatically* is on, the app has already calculated and this step is already done.',
         ],
         explain: [
-          'The status bar says *End: 31-08-2027 12:00* and *Critical path: 11 tasks, 47 work days*. The handover is on Tuesday 31 August at 12:00, 5 working hours later than the baseline of Monday 30 August 16:00. In the table the eight finished tasks are at 100% and not critical: a finished task is fixed on its actual dates and can no longer determine the handover. The phase Preparation is now at 100% and Foundations at 81%.',
+          'The status bar says *End: 31-08-2027 12:00* and *Critical path: 11 tasks, 47 work days*. The handover is on Tuesday 31 August at 12:00, 5 working hours later than the baseline of Monday 30 August 16:00. In the table the eight finished tasks are at 100% and not critical: a finished task is fixed on its actual dates and can no longer determine the handover. The phase Preparation is now at 100% and Foundations at 80.6%.',
           'Why later? The excavation had 5 working hours of float: that much room there was until the window frames, which may not start before 14 July. It took a whole working day longer, so the reinforcement, the inspection and the pour moved a working day. The foundation brickwork started on Friday 25 June; its bar runs to Monday 28 June, the status date: the remaining work of 1 working day. The hollow-core floor follows on Tuesday 29 June until 12:00; in the baseline it was finished on Monday 28 June at 10:00. The float absorbs 5 working hours of that delay, the rest moves the handover: Tuesday 31 August 12:00 instead of Monday 30 August 16:00.',
-          'The 81% of Foundations is a weighted average: the tasks in it weigh 8.375 working days together (2 + 3 + 0.75 + 2 + 0.625; a milestone weighs 0 and a task in hours counts in proportion to the 8-hour working day) and of that 6.75 is done (2 + 3 + 0.75 + half of 2).',
+          'The 80.6% of Foundations is a weighted average: the tasks in it weigh 8.375 working days together (2 + 3 + 0.75 + 2 + 0.625; a milestone weighs 0 and a task in hours counts in proportion to the 8-hour working day) and of that 6.75 is done (2 + 3 + 0.75 + half of 2).',
         ],
       },
       'afwijking-gantt': {
