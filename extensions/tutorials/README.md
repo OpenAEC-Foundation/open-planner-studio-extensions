@@ -284,13 +284,13 @@ motor ze, dan wordt `tests/planning/check-tutorial-project.ts` in de app rood; p
   statusdatum), Kanaalplaatvloer di 29 jun 07:00–12:00 (baseline vr 25 jun 14:00 – ma 28 jun 10:00). Zonder
   voortgang, alleen met statusdatum en Bereken: alles wat niet begonnen is schuift naar 28 jun, oplevering 20
   sep 10:00, *1 deadline(s) overschreden*.
-  Variance (alle bladtaken): 19 *Later*, 0 *Eerder*, 4 *Op schema*, *Projecteinde: +1 werkdagen*. De kolommen Δ
-  start en Δ einde tellen werkdagen tussen datums, niet uren: ontgraven 0 / +1; wapening, inspectie, stort,
-  spouwbladen, dakelementen en dakbedekking +1 / +1; funderingsmetselwerk en kanaalplaatvloer +2 / +1; kozijnen t/m
-  opleverpunten 0 / +1; Oplevering +1 / +1. Voortgangsrapport: statusdatum 28-06-2027, periode 29-05-2027 –
-  28-06-2027, vooruitblik t/m 29-07-2027, baseline-einde 30-08-2027, prognose-einde 31-08-2027, Δ einde +1, gepland
-  31 % (13,375 van 43,125 werkdagen, waarvan 1 van de 5 dagen binnenspouwblad dat volgens de baseline op 28 jun begon),
-  werkelijk 24,9 % (10,75), 8 / 23 voltooid, 1 in uitvoering, 14 niet gestart, 11 kritiek. PDF (A4 liggend):
+  Variance (alle bladtaken): 19 *Later*, 0 *Eerder*, 4 *Op schema*, *Projecteinde: +0,6 werkdagen*. De kolommen Δ
+  start en Δ einde tellen werkuren op de projectkalender, getoond als werkdagen met één decimaal: ontgraven 0 / +1;
+  wapening, inspectie en stort +1 / +1; funderingsmetselwerk t/m dakbedekking +1,3 / +1,3 (10 werkuren); kozijnen t/m
+  Oplevering +0,6 / +0,6 (5 werkuren). De tabelkolom Eindafwijking toont 0d, 1d, 1,3d en 0,6d. Voortgangsrapport:
+  statusdatum 28-06-2027, periode 29-05-2027 – 28-06-2027, vooruitblik t/m 29-07-2027, baseline-einde 30-08-2027,
+  prognose-einde 31-08-2027, Δ einde +0,6, gepland 30,1 % (13 van 43,125 werkdagen, waarvan 5 van de 40 werkuren van
+  het binnenspouwblad, dat volgens de baseline op 28 jun om 10:00 begon), werkelijk 24,9 % (10,75), 8 / 23 voltooid, 1 in uitvoering, 14 niet gestart, 11 kritiek. PDF (A4 liggend):
   `<project>-voortgang.pdf` (en `-progress.pdf`) en `<project>-afwijkingen.pdf` (en `-variance.pdf`). Een export
   meldt in een browser zonder opslagvenster *Opgeslagen als download*; Chromium toont een opslagvenster.
 - **`na-tut-7`**: gelijk aan `na-tut-6` (een rapport is geen projectdata); bestand byte-gelijk.
@@ -360,9 +360,9 @@ om dezelfde reden: de API kan geen resources, toewijzingen of werkregels schrijv
 de regels van de app) voortgang schrijven.
 
 Alle 36 bestanden zijn op 11 december 2026 opnieuw gegenereerd voor versie 1.3.1 (app-PR
-OpenAEC-Foundation/open-planner-studio#1679: de voortgang van een fase weegt taken met hun exacte duur). Alleen
-`na-tut-6` en `na-tut-7` veranderen inhoudelijk: Fundering 0,806 in plaats van 0,81; de andere bestanden krijgen
-alleen nieuwe GUID's en tijdstempels. Op 7 december 2026 (app op `main` `514f3059c`, versie 1.3.0) waren ze ook al
+OpenAEC-Foundation/open-planner-studio#1680: de voortgang van een fase weegt taken met hun exacte duur en wordt
+onafgerond bewaard). Alleen `na-tut-6` en `na-tut-7` veranderen inhoudelijk: Fundering 0.8059701492537313 (6,75 van
+8,375) in plaats van 0,81; de andere bestanden krijgen alleen nieuwe GUID's en tijdstempels. Op 7 december 2026 (app op `main` `514f3059c`, versie 1.3.0) waren ze ook al
 opnieuw gegenereerd. De
 vorige bestanden kwamen van vóór het minutenmodel: zonder `TimeModel`, schema `IFC4X3` in plaats van
 `IFC4X3_ADD2`, en vanaf `tussen-tut-3-bouwvak` met de oude feestdagenreeks (41 perioden; de generator van nu
@@ -385,9 +385,12 @@ bestand en 48 MiB samen.
 ### Versie en bestaande installaties
 
 De bron levert versie **1.3.1**: de app weegt de voortgang van fasen en rapporten met de exacte duur van een taak,
-niet meer afgerond op een tiende werkdag (OpenAEC-Foundation/open-planner-studio#1679). Tutorial 6 en 7 rekenen
-daarom met 0,75 en 0,625 werkdagen voor de taken in uren, het voortgangsrapport toont *Werkelijk* 24,9 % in plaats van
-25 %, en de beelden `tut-7-voortgangsrapport` en de bestanden `na-tut-6`/`na-tut-7` zijn bijgewerkt. 1.2.2 tot en met 1.2.4 zetten tutorial 5 gelijk met de app (issue
+niet meer afgerond op een tiende werkdag; *Gepland* telt de werktijd binnen de dag; de afwijking tegen de baseline
+telt werkuren en toont werkdagen met één decimaal (OpenAEC-Foundation/open-planner-studio#1680). Tutorial 6 en 7
+rekenen daarom met 0,75 en 0,625 werkdagen voor de taken in uren, het voortgangsrapport toont *Gepland* 30,1 % en
+*Werkelijk* 24,9 % in plaats van 31 % en 25 %, de afwijking van de oplevering is +0,6 in plaats van +1, en de beelden
+`tut-7-variance` en `tut-7-voortgangsrapport` en de bestanden `na-tut-6`/`na-tut-7` zijn
+bijgewerkt. 1.2.2 tot en met 1.2.4 zetten tutorial 5 gelijk met de app (issue
 OpenAEC-Foundation/open-planner-studio#1616). 1.3.0 loopt alle zeven tutorials na tegen de app op `main`, nl en en:
 tutorial 4 verliest de stap *Urenplanning aanzetten* (de instelling bestaat niet meer) en volgt de kloktijden van
 nu; tutorial 2, 3, 6 en 7 krijgen de huidige labels, getallen en gidslinks; tutorial 5 een controle die het
