@@ -57,15 +57,15 @@
     {
       "id": "tutorials",
       "name": "Tutorials",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "author": "OpenAEC Foundation",
       "description": "Leer plannen met Open Planner Studio aan de hand van één doorlopend project, een aanbouw aan een woning. De tutorials staan in Help › Tutorials en je doorloopt ze stap voor stap in de app zelf, met een begeleidingspaneel dat ziet wanneer een stap gedaan is. Nu beschikbaar: tutorial 1 (je eerste planning), tutorial 2 (relaties en het kritieke pad), tutorial 3 (de kalender en datumafspraken), tutorial 4 (plannen in uren), tutorial 5 (resources en nivelleren), tutorial 6 (voortgang en afwijking) en tutorial 7 (rapporteren en delen).",
       "category": "Other",
       "tags": ["tutorial", "leren", "help", "begeleiding"],
       "minAppVersion": "2026.10.0",
       "repository": "https://github.com/OpenAEC-Foundation/open-planner-studio-extensions",
-      "downloadUrl": "https://raw.githubusercontent.com/OpenAEC-Foundation/open-planner-studio-extensions/main/extensions/tutorials/tutorials-1.3.1.zip",
-      "sha256": "6ca9a70d9edf04bcc3b746d9fbd6be60690e6073860feadee53ee17f624c5357",
+      "downloadUrl": "https://raw.githubusercontent.com/OpenAEC-Foundation/open-planner-studio-extensions/main/extensions/tutorials/tutorials-1.3.2.zip",
+      "sha256": "84e853a02d203f5a228eaed1230e695bdb9dcd17166cee76219b0e7e765aa2da",
       "icon": "<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M22 10 12 5 2 10l10 5 10-5z'/><path d='M6 12v5c3 3 9 3 12 0v-5'/></svg>"
     }
   ]

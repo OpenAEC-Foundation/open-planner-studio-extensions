@@ -279,7 +279,7 @@ motor ze, dan wordt `tests/planning/check-tutorial-project.ts` in de app rood; p
   *Kritiek pad: 11 taken, 47 werkdagen*, *Einde: 31-08-2027 12:00*: oplevering di 31 aug 12:00, 5 werkuren na de
   baseline. Kritiek: Funderingsmetselwerk, Kanaalplaatvloer, Buitenspouwblad, Kozijnen, Achtergevel doorbreken,
   Installaties, Stucwerk, Dekvloer, Tegelwerk, Opleverpunten, Oplevering; de acht voltooide taken zijn niet kritiek.
-  Fase Voorbereiding 100 %, Fundering 81 % (6,75 van 8,375 werkdagen gewicht; het gewicht per taak is exact: stort 0,75,
+  Fase Voorbereiding 100 %, Fundering 80,6 % (6,75 van 8,375 werkdagen gewicht; het gewicht per taak is exact: stort 0,75,
   kanaalplaatvloer 0,625). Funderingsmetselwerk 25–28 jun (restwerk 1 werkdag op de
   statusdatum), Kanaalplaatvloer di 29 jun 07:00–12:00 (baseline vr 25 jun 14:00 – ma 28 jun 10:00). Zonder
   voortgang, alleen met statusdatum en Bereken: alles wat niet begonnen is schuift naar 28 jun, oplevering 20
@@ -384,7 +384,8 @@ bestand en 48 MiB samen.
 
 ### Versie en bestaande installaties
 
-De bron levert versie **1.3.1**: de app weegt de voortgang van fasen en rapporten met de exacte duur van een taak,
+De bron levert versie **1.3.2**: tutorial 6 noemt de voortgang van de fase Fundering zoals de app haar toont, 80,6 %
+(6,75 van 8,375 werkdagen), in plaats van 81 %. 1.3.1: de app weegt de voortgang van fasen en rapporten met de exacte duur van een taak,
 niet meer afgerond op een tiende werkdag; *Gepland* telt de werktijd binnen de dag; de afwijking tegen de baseline
 telt werkuren en toont werkdagen met één decimaal (OpenAEC-Foundation/open-planner-studio#1680). Tutorial 6 en 7
 rekenen daarom met 0,75 en 0,625 werkdagen voor de taken in uren, het voortgangsrapport toont *Gepland* 30,1 % en
@@ -397,8 +398,8 @@ nu; tutorial 2, 3, 6 en 7 krijgen de huidige labels, getallen en gidslinks; tuto
 stucwerk in uren herkent; tutorial 1 legt uit waarom een losse startmijlpaal aan het einde van de dag staat; de
 zinnen dat één klik de cursor achter de oude waarde zet zijn weg; alle beelden en alle 36 projectbestanden komen
 opnieuw uit de app. De bestaande ZIP's 1.2.0 tot en
-met 1.3.0 blijven intact; de nieuwe URL wordt
-`https://raw.githubusercontent.com/OpenAEC-Foundation/open-planner-studio-extensions/main/extensions/tutorials/tutorials-1.3.1.zip`.
+met 1.3.1 blijven intact; de nieuwe URL wordt
+`https://raw.githubusercontent.com/OpenAEC-Foundation/open-planner-studio-extensions/main/extensions/tutorials/tutorials-1.3.2.zip`.
 Dat geeft de nieuwe bytes een eigen versie en download-URL. De catalogus en het ZIP-manifest moeten
 exact hetzelfde id en versienummer hebben: de app weigert een verschil. `minAppVersion` blijft `2026.10.0`.
 
