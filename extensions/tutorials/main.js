@@ -2334,7 +2334,7 @@ const STEP_LOGIC_5 = {
 // ══════════════════════════════════════════════════════════════════════════════════════════════
 //
 // Tutorial 6 werkt op `na-tut-5`, tutorial 7 op `na-tut-6`. De getallen in de tekst (28 juni, 31 augustus 12:00, 11 taken,
-// 47 werkdagen, 81 %, 28,7 % en 25 %, …) komen uit de stand `na-tut-6` van de generator en uit de rapporten van de
+// 47 werkdagen, 81 %, 28,7 % en 24,9 %, …) komen uit de stand `na-tut-6` van de generator en uit de rapporten van de
 // draaiende app (zie README). De voortgang die tutorial 6 laat invullen is precies die van `na-tut-6`: in de doorloop
 // geeft hij na Bereken voor alle 23 taken dezelfde vroege datums, speling en kritiekheid als dat bestand.
 //
@@ -2569,7 +2569,7 @@ const TEXT_6 = {
         explain: [
           'De statusbalk zegt *Einde: 31-08-2027 12:00* en *Kritiek pad: 11 taken, 47 werkdagen*. De oplevering staat op dinsdag 31 augustus om 12:00, één werkdag later dan de baseline van maandag 30 augustus. In de tabel staan de acht voltooide taken op 100% en niet kritiek: een voltooide taak staat vast op zijn werkelijke datums en kan de oplevering niet meer bepalen. De fase Voorbereiding staat nu op 100% en Fundering op 81%.',
           'Waarom later? Het ontgraven had 5 werkuren speling: zoveel ruimte zat er tot de kozijnen, die niet vóór 14 juli mogen beginnen. Het duurde een hele werkdag langer, dus schoven de wapening, de keuring en de stort een werkdag op. Het funderingsmetselwerk begon vrijdag 25 juni; zijn balk loopt tot maandag 28 juni, de statusdatum: het restwerk van 1 werkdag. De kanaalplaatvloer volgt op dinsdag 29 juni tot 12:00; in de baseline was hij maandag 28 juni om 10:00 klaar. Van die vertraging vangt de speling 5 werkuren op, de rest schuift de oplevering op: dinsdag 31 augustus 12:00 in plaats van maandag 30 augustus 16:00.',
-          'De 81% van Fundering is een gewogen gemiddelde: de taken erin wegen samen 8,4 werkdagen (2 + 3 + 0,8 + 2 + 0,6; een mijlpaal weegt 0 en een taak in uren telt naar rato van de werkdag van 8 uur, afgerond op een tiende dag) en daarvan is 6,8 gedaan (2 + 3 + 0,8 + de helft van 2).',
+          'De 81% van Fundering is een gewogen gemiddelde: de taken erin wegen samen 8,375 werkdagen (2 + 3 + 0,75 + 2 + 0,625; een mijlpaal weegt 0 en een taak in uren telt naar rato van de werkdag van 8 uur) en daarvan is 6,75 gedaan (2 + 3 + 0,75 + de helft van 2).',
         ],
       },
       'afwijking-gantt': {
@@ -2709,7 +2709,7 @@ const TEXT_6 = {
         explain: [
           'The status bar says *End: 31-08-2027 12:00* and *Critical path: 11 tasks, 47 work days*. The handover is on Tuesday 31 August at 12:00, one working day later than the baseline of Monday 30 August. In the table the eight finished tasks are at 100% and not critical: a finished task is fixed on its actual dates and can no longer determine the handover. The phase Preparation is now at 100% and Foundations at 81%.',
           'Why later? The excavation had 5 working hours of float: that much room there was until the window frames, which may not start before 14 July. It took a whole working day longer, so the reinforcement, the inspection and the pour moved a working day. The foundation brickwork started on Friday 25 June; its bar runs to Monday 28 June, the status date: the remaining work of 1 working day. The hollow-core floor follows on Tuesday 29 June until 12:00; in the baseline it was finished on Monday 28 June at 10:00. The float absorbs 5 working hours of that delay, the rest moves the handover: Tuesday 31 August 12:00 instead of Monday 30 August 16:00.',
-          'The 81% of Foundations is a weighted average: the tasks in it weigh 8.4 working days together (2 + 3 + 0.8 + 2 + 0.6; a milestone weighs 0 and a task in hours counts in proportion to the 8-hour working day, rounded to a tenth of a day) and of that 6.8 is done (2 + 3 + 0.8 + half of 2).',
+          'The 81% of Foundations is a weighted average: the tasks in it weigh 8.375 working days together (2 + 3 + 0.75 + 2 + 0.625; a milestone weighs 0 and a task in hours counts in proportion to the 8-hour working day) and of that 6.75 is done (2 + 3 + 0.75 + half of 2).',
         ],
       },
       'afwijking-gantt': {
@@ -2749,7 +2749,7 @@ const TEXT_7 = {
       '# Rapporteren en delen',
       '## Wat je bouwt',
       'Het is maandag 28 juni 2027, bouwoverleg. De opdrachtgever wil weten hoe het ervoor staat en wat dat voor de oplevering betekent. Je laat twee rapporten van de aanbouw zien, het Voortgangsrapport en de Variance, zet het papier goed, maakt er een PDF van en kijkt hoe je de planning zelf deelt met iemand die een ander planningsprogramma gebruikt.',
-      'Aan het eind heb je een PDF van het Voortgangsrapport op A4 liggend, en je weet welke getallen erin staan: gepland 31%, werkelijk 25%, de oplevering op 31 augustus en een afwijking van 1 werkdag. Je hebt gezien dat een rapport niets nieuws uitrekent, maar de berekening van tutorial 6 in een vorm zet die je kunt uitdelen.',
+      'Aan het eind heb je een PDF van het Voortgangsrapport op A4 liggend, en je weet welke getallen erin staan: gepland 31%, werkelijk 24,9%, de oplevering op 31 augustus en een afwijking van 1 werkdag. Je hebt gezien dat een rapport niets nieuws uitrekent, maar de berekening van tutorial 6 in een vorm zet die je kunt uitdelen.',
       '## Uitgangspunt',
       'Je hebt tutorial 6 afgerond: het project *Aanbouw woning* met de baseline *Basisplanning*, de statusdatum 28 juni 2027 en de voortgang, berekend, met de oplevering op dinsdag 31 augustus 2027. Heb je dat niet, [open dan het resultaat van tutorial 6](project://projects/nl/na-tut-6.ifc).',
       'Wil je de stappen in de app zelf doorlopen, klik dan in het lint op *Start › Tutorials › Tutorial 7*. Rechtsonder verschijnt een paneel met steeds één opdracht. Met **Toon mij** zet het paneel de stap voor je klaar, maar dat kan hier alleen bij de eerste stap, waar het zo nodig het resultaat van tutorial 6 opent als nieuw tabblad. Een rapportkeuze, een papierformaat, een PDF en een export laten niets achter in het project; het paneel kan niet zien of je ze gedaan hebt en een extensie kan ze niet voor je doen. Die stappen eindigen daarom met **Klaar, volgende**. Er is ook geen **Opnieuw**: deze tutorial verandert het project niet.',
@@ -2757,7 +2757,7 @@ const TEXT_7 = {
     outro: [
       '## Wat je hebt geleerd',
       '- **Een rapport rekent niet zelf, het toont de laatste berekening.** Is je planning gewijzigd sinds die berekening, dan staat boven een tabelrapport *De planning is gewijzigd sinds de laatste berekening — druk op Bereken (F5) voor actuele waarden.* Reken dus eerst, dan rapporteer je.',
-      '- **Het Voortgangsrapport meet in werkdagen, niet in taken.** Gepland 31% en werkelijk 25% zijn gewogen naar de duur van de taken: 13,4 en 10,8 van de 43,2 werkdagen. Het verschil, 2,6 werkdagen, is de helft van het funderingsmetselwerk (1), de kanaalplaatvloer (0,6) en de eerste dag van het binnenspouwblad (1): door de extra dag ontgraven liggen die een werkdag achter.',
+      '- **Het Voortgangsrapport meet in werkdagen, niet in taken.** Gepland 31% en werkelijk 24,9% zijn gewogen naar de duur van de taken: 13,375 en 10,75 van de 43,125 werkdagen. Het verschil, 2,625 werkdagen, is de helft van het funderingsmetselwerk (1), de kanaalplaatvloer (0,625) en de eerste dag van het binnenspouwblad (1): door de extra dag ontgraven liggen die een werkdag achter.',
       '- **De Variance laat dezelfde afwijking zien als de kolommen uit tutorial 6**, per taak en met een totaal: 19 taken later, 0 eerder en een projecteinde van +1 werkdag.',
       '- **Papier en opties onthoudt de app op dit apparaat, voor al je projecten, en ze gelden voor alle rapporten.** Standaard staat het papier op A3 liggend; kies A4 voordat je exporteert als je die printer hebt.',
       '- **Een PDF is om te lezen, een exportbestand om mee verder te werken.** Het rapport eindigt altijd als PDF: de app stuurt niets naar een printer. Wil een collega de planning zelf openen, dan exporteer je het project via *Bestand › Exporteren* naar een ander formaat.',
@@ -2801,7 +2801,7 @@ const TEXT_7 = {
         ],
         explain: [
           'Links en bovenaan het rapport staan de kerncijfers. *Statusdatum 28-06-2027*, *Baseline-einde 30-08-2027*, *Prognose-einde 31-08-2027* en *Δ einde (wd) +1*: de oplevering staat een werkdag later dan afgesproken. Daaronder *Voltooid 8 / 23*, *In uitvoering 1* en *Niet gestart 14*, en lijsten met de taken per groep.',
-          '*Gepland (baseline)* is 31% en *Werkelijk* is 25%. Beide zijn gewogen naar werkdagen: de 23 taken wegen samen 43,2 werkdagen (een mijlpaal weegt 0 en een taak in uren telt naar rato van de werkdag van 8 uur, afgerond op een tiende: 6u telt als 0,8, 5u als 0,6). Volgens de baseline hadden op 28 juni taken van 13,4 werkdagen klaar moeten zijn: 4 voor de voorbereiding, 2 voor het ontgraven, 3 voor de wapening, 0,8 voor de stort, 2 voor het funderingsmetselwerk, 0,6 voor de kanaalplaatvloer en 1 van de 5 dagen van het binnenspouwblad, dat volgens de baseline op 28 juni begon. Werkelijk is 10,8 gedaan: 4 + 2 + 3 + 0,8 en de helft van het metselwerk, 1. Dat is 13,4 ÷ 43,2 = 31% en 10,8 ÷ 43,2 = 25%.',
+          '*Gepland (baseline)* is 31% en *Werkelijk* is 24,9%. Beide zijn gewogen naar werkdagen: de 23 taken wegen samen 43,125 werkdagen (een mijlpaal weegt 0 en een taak in uren telt naar rato van de werkdag van 8 uur: 6u telt als 0,75, 5u als 0,625). Volgens de baseline hadden op 28 juni taken van 13,375 werkdagen klaar moeten zijn: 4 voor de voorbereiding, 2 voor het ontgraven, 3 voor de wapening, 0,75 voor de stort, 2 voor het funderingsmetselwerk, 0,625 voor de kanaalplaatvloer en 1 van de 5 dagen van het binnenspouwblad, dat volgens de baseline op 28 juni begon. Werkelijk is 10,75 gedaan: 4 + 2 + 3 + 0,75 en de helft van het metselwerk, 1. Dat is 13,375 ÷ 43,125 = 31% en 10,75 ÷ 43,125 = 24,9%.',
           'Het rapport kijkt naar een periode: standaard *Afgelopen maand*, hier 29-05-2027 – 28-06-2027, tot en met de statusdatum, met een vooruitblik tot 29-07-2027. Daar hangen de lijsten *Voltooid in de afgelopen periode* en *Start in de komende periode* aan. Hoe je de periode aanpast, staat in [De rapportageperiode kiezen](docs://howto-rapportageperiode-kiezen).',
         ],
       },
@@ -2847,7 +2847,7 @@ const TEXT_7 = {
       '# Reporting and sharing',
       '## What you build',
       'It is Monday 28 June 2027, site meeting. The client wants to know how things stand and what that means for the handover. You show two reports of the extension, the Progress report and the Variance, set the paper right, make a PDF of it and look at how to share the schedule itself with someone who uses a different planning program.',
-      'At the end you have a PDF of the Progress report on A4 landscape, and you know which numbers are in it: planned 31%, actual 25%, the handover on 31 August and a variance of 1 working day. You have seen that a report works out nothing new, but puts the calculation of tutorial 6 in a form you can hand out.',
+      'At the end you have a PDF of the Progress report on A4 landscape, and you know which numbers are in it: planned 31%, actual 24.9%, the handover on 31 August and a variance of 1 working day. You have seen that a report works out nothing new, but puts the calculation of tutorial 6 in a form you can hand out.',
       '## Starting point',
       'You have finished tutorial 6: the project *House extension* with the baseline *Baseline*, the status date 28 June 2027 and the progress, calculated, with the handover on Tuesday 31 August 2027. If you have not, [open the result of tutorial 6](project://projects/en/na-tut-6.ifc).',
       'To walk through the steps in the app itself, click *Home › Tutorials › Tutorial 7* on the ribbon. A panel appears at the bottom right with one instruction at a time. **Show me** sets the step up for you, but here that is only possible for the first step, where it opens the result of tutorial 6 as a new tab if needed. A report choice, a paper size, a PDF and an export leave nothing behind in the project; the panel cannot see whether you have done them and an extension cannot do them for you. Those steps therefore end with **Done, next**. There is no **Start over** either: this tutorial does not change the project.',
@@ -2855,7 +2855,7 @@ const TEXT_7 = {
     outro: [
       '## What you have learned',
       '- **A report does not calculate by itself, it shows the last calculation.** If your schedule has changed since that calculation, a table report starts with *The schedule changed since the last calculation — press Calculate (F5) for current values.* So calculate first, then report.',
-      '- **The Progress report measures in working days, not in tasks.** Planned 31% and actual 25% are weighted by the duration of the tasks: 13.4 and 10.8 of the 43.2 working days. The difference, 2.6 working days, is half of the foundation brickwork (1), the hollow-core floor (0.6) and the first day of the inner cavity leaf (1): because of the extra day of excavation those are a working day behind.',
+      '- **The Progress report measures in working days, not in tasks.** Planned 31% and actual 24.9% are weighted by the duration of the tasks: 13.375 and 10.75 of the 43.125 working days. The difference, 2.625 working days, is half of the foundation brickwork (1), the hollow-core floor (0.625) and the first day of the inner cavity leaf (1): because of the extra day of excavation those are a working day behind.',
       '- **The Variance shows the same variance as the columns from tutorial 6**, per task and with a total: 19 tasks later, 0 earlier and a project end of +1 working day.',
       '- **The app remembers paper and options on this device, for all your projects, and they apply to all reports.** The paper is on A3 landscape by default; choose A4 before you export if that is your printer.',
       '- **A PDF is for reading, an export file is for working on.** The report always ends as a PDF: the app sends nothing to a printer. If a colleague wants to open the schedule itself, you export the project to another format via *File › Export*.',
@@ -2899,7 +2899,7 @@ const TEXT_7 = {
         ],
         explain: [
           'On the left and at the top of the report are the key figures. *Status date 28-06-2027*, *Baseline finish 30-08-2027*, *Forecast finish 31-08-2027* and *Δ finish (wd) +1*: the handover is a working day later than agreed. Below that *Complete 8 / 23*, *In progress 1* and *Not started 14*, and lists of the tasks per group.',
-          '*Planned (baseline)* is 31% and *Actual* is 25%. Both are weighted by working days: the 23 tasks weigh 43.2 working days together (a milestone weighs 0 and a task in hours counts in proportion to the 8-hour working day, rounded to a tenth: 6h counts as 0.8, 5h as 0.6). According to the baseline, tasks of 13.4 working days should have been finished on 28 June: 4 for the preparation, 2 for the excavation, 3 for the reinforcement, 0.8 for the pour, 2 for the foundation brickwork, 0.6 for the hollow-core floor and 1 of the 5 days of the inner cavity leaf, which the baseline let start on 28 June. In reality 10.8 is done: 4 + 2 + 3 + 0.8 and half of the brickwork, 1. That is 13.4 ÷ 43.2 = 31% and 10.8 ÷ 43.2 = 25%.',
+          '*Planned (baseline)* is 31% and *Actual* is 24.9%. Both are weighted by working days: the 23 tasks weigh 43.125 working days together (a milestone weighs 0 and a task in hours counts in proportion to the 8-hour working day: 6h counts as 0.75, 5h as 0.625). According to the baseline, tasks of 13.375 working days should have been finished on 28 June: 4 for the preparation, 2 for the excavation, 3 for the reinforcement, 0.75 for the pour, 2 for the foundation brickwork, 0.625 for the hollow-core floor and 1 of the 5 days of the inner cavity leaf, which the baseline let start on 28 June. In reality 10.75 is done: 4 + 2 + 3 + 0.75 and half of the brickwork, 1. That is 13.375 ÷ 43.125 = 31% and 10.75 ÷ 43.125 = 24.9%.',
           'The report looks at a period: by default *Last month*, here 29-05-2027 – 28-06-2027, up to and including the status date, with a look ahead until 29-07-2027. The lists *Completed in the past period* and *Starting in the next period* hang on that. How to adjust the period is in [Choosing the reporting period](docs://howto-rapportageperiode-kiezen).',
         ],
       },
@@ -3136,8 +3136,8 @@ const STEP_IMAGES = {
       en: 'The Variance report: on the left Tasks 23, Later 19, Earlier 0 and Project end: +1 work days; on the right per task the baseline dates, the current dates, the variance and the status.',
     } }],
     voortgangsrapport: [{ file: 'tut-7-voortgangsrapport', at: 'explain', alt: {
-      nl: 'Het Voortgangsrapport: statusdatum 28-06-2027, baseline-einde 30-08-2027, prognose-einde 31-08-2027, Δ einde +1, gepland 31 % en werkelijk 25 %, met daaronder de takenlijsten per groep.',
-      en: 'The Progress report: status date 28-06-2027, baseline finish 30-08-2027, forecast finish 31-08-2027, Δ finish +1, planned 31% and actual 25%, with the task lists per group below.',
+      nl: 'Het Voortgangsrapport: statusdatum 28-06-2027, baseline-einde 30-08-2027, prognose-einde 31-08-2027, Δ einde +1, gepland 31 % en werkelijk 24,9 %, met daaronder de takenlijsten per groep.',
+      en: 'The Progress report: status date 28-06-2027, baseline finish 30-08-2027, forecast finish 31-08-2027, Δ finish +1, planned 31% and actual 24.9%, with the task lists per group below.',
     } }],
   },
 };

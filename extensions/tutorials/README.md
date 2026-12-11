@@ -267,8 +267,8 @@ motor ze, dan wordt `tests/planning/check-tutorial-project.ts` in de app rood; p
   `-baseline` *Einde: 30-08-2027*, *8 taken, 46 werkdagen*; `-statusdatum` *Einde: 20-09-2027 10:00*, *22 taken, 46
   werkdagen*, *1 deadline(s) overschreden* (alles op of na 28 jun, Start bouw 28 jun); `-voorbereiding` *Einde:
   14-09-2027 10:00*, *15 taken, 57 werkdagen*, deadline overschreden, Voorbereiding 100 %; `-ontgraven` *Einde:
-  10-09-2027 10:00*, *14 taken, 55 werkdagen*, geen deadline overschreden, wapening op 28 jun, Fundering 23,8 %;
-  `-fundering` *Einde: 01-09-2027 12:00*, *11 taken, 48 werkdagen*, funderingsmetselwerk 28–29 jun, Fundering 69 %;
+  10-09-2027 10:00*, *14 taken, 55 werkdagen*, geen deadline overschreden, wapening op 28 jun, Fundering 23,9 %;
+  `-fundering` *Einde: 01-09-2027 12:00*, *11 taken, 48 werkdagen*, funderingsmetselwerk 28–29 jun, Fundering 68,7 %;
   `-metselwerk` gelijk aan `na-tut-6`. Het einde staat met kloktijd in de statusbalk zodra het niet op het einde van
   een werkdag valt. Gepind in `check-tutorial-project.ts` van de app (nl en en).
 - **`na-tut-6`**: `na-tut-5` + baseline *Basisplanning* (`Baseline` in de en-variant; oplevering ma 30 aug 16:00),
@@ -279,8 +279,8 @@ motor ze, dan wordt `tests/planning/check-tutorial-project.ts` in de app rood; p
   *Kritiek pad: 11 taken, 47 werkdagen*, *Einde: 31-08-2027 12:00*: oplevering di 31 aug 12:00, 5 werkuren na de
   baseline. Kritiek: Funderingsmetselwerk, Kanaalplaatvloer, Buitenspouwblad, Kozijnen, Achtergevel doorbreken,
   Installaties, Stucwerk, Dekvloer, Tegelwerk, Opleverpunten, Oplevering; de acht voltooide taken zijn niet kritiek.
-  Fase Voorbereiding 100 %, Fundering 81 % (6,8 van 8,4 werkdagen gewicht; de app rondt het gewicht per taak af op
-  0,1 werkdag: stort 0,8, kanaalplaatvloer 0,6). Funderingsmetselwerk 25–28 jun (restwerk 1 werkdag op de
+  Fase Voorbereiding 100 %, Fundering 81 % (6,75 van 8,375 werkdagen gewicht; het gewicht per taak is exact: stort 0,75,
+  kanaalplaatvloer 0,625). Funderingsmetselwerk 25–28 jun (restwerk 1 werkdag op de
   statusdatum), Kanaalplaatvloer di 29 jun 07:00–12:00 (baseline vr 25 jun 14:00 – ma 28 jun 10:00). Zonder
   voortgang, alleen met statusdatum en Bereken: alles wat niet begonnen is schuift naar 28 jun, oplevering 20
   sep 10:00, *1 deadline(s) overschreden*.
@@ -289,8 +289,8 @@ motor ze, dan wordt `tests/planning/check-tutorial-project.ts` in de app rood; p
   spouwbladen, dakelementen en dakbedekking +1 / +1; funderingsmetselwerk en kanaalplaatvloer +2 / +1; kozijnen t/m
   opleverpunten 0 / +1; Oplevering +1 / +1. Voortgangsrapport: statusdatum 28-06-2027, periode 29-05-2027 –
   28-06-2027, vooruitblik t/m 29-07-2027, baseline-einde 30-08-2027, prognose-einde 31-08-2027, Δ einde +1, gepland
-  31 % (13,4 van 43,2 werkdagen, waarvan 1 van de 5 dagen binnenspouwblad dat volgens de baseline op 28 jun begon),
-  werkelijk 25 % (10,8), 8 / 23 voltooid, 1 in uitvoering, 14 niet gestart, 11 kritiek. PDF (A4 liggend):
+  31 % (13,375 van 43,125 werkdagen, waarvan 1 van de 5 dagen binnenspouwblad dat volgens de baseline op 28 jun begon),
+  werkelijk 24,9 % (10,75), 8 / 23 voltooid, 1 in uitvoering, 14 niet gestart, 11 kritiek. PDF (A4 liggend):
   `<project>-voortgang.pdf` (en `-progress.pdf`) en `<project>-afwijkingen.pdf` (en `-variance.pdf`). Een export
   meldt in een browser zonder opslagvenster *Opgeslagen als download*; Chromium toont een opslagvenster.
 - **`na-tut-7`**: gelijk aan `na-tut-6` (een rapport is geen projectdata); bestand byte-gelijk.
@@ -359,7 +359,11 @@ om dezelfde reden: de API kan geen resources, toewijzingen of werkregels schrijv
 (app-generator, branch `claude/tutorial-tussenstanden-tut6`) idem: de API kan geen baseline, statusdatum of (via
 de regels van de app) voortgang schrijven.
 
-Alle 36 bestanden zijn op 7 december 2026 opnieuw gegenereerd (app op `main` `514f3059c`, versie 1.3.0). De
+Alle 36 bestanden zijn op 11 december 2026 opnieuw gegenereerd voor versie 1.3.1 (app-PR
+OpenAEC-Foundation/open-planner-studio#1679: de voortgang van een fase weegt taken met hun exacte duur). Alleen
+`na-tut-6` en `na-tut-7` veranderen inhoudelijk: Fundering 0,806 in plaats van 0,81; de andere bestanden krijgen
+alleen nieuwe GUID's en tijdstempels. Op 7 december 2026 (app op `main` `514f3059c`, versie 1.3.0) waren ze ook al
+opnieuw gegenereerd. De
 vorige bestanden kwamen van vóór het minutenmodel: zonder `TimeModel`, schema `IFC4X3` in plaats van
 `IFC4X3_ADD2`, en vanaf `tussen-tut-3-bouwvak` met de oude feestdagenreeks (41 perioden; de generator van nu
 geeft *24 feestdagen, 2026–2028*). Hun einddatums stonden in de oude datumvorm (07:00 van de laatste dag). De app
@@ -380,15 +384,18 @@ bestand en 48 MiB samen.
 
 ### Versie en bestaande installaties
 
-De bron levert versie **1.3.0**. 1.2.2 tot en met 1.2.4 zetten tutorial 5 gelijk met de app (issue
+De bron levert versie **1.3.1**: de app weegt de voortgang van fasen en rapporten met de exacte duur van een taak,
+niet meer afgerond op een tiende werkdag (OpenAEC-Foundation/open-planner-studio#1679). Tutorial 6 en 7 rekenen
+daarom met 0,75 en 0,625 werkdagen voor de taken in uren, het voortgangsrapport toont *Werkelijk* 24,9 % in plaats van
+25 %, en de beelden `tut-7-voortgangsrapport` en de bestanden `na-tut-6`/`na-tut-7` zijn bijgewerkt. 1.2.2 tot en met 1.2.4 zetten tutorial 5 gelijk met de app (issue
 OpenAEC-Foundation/open-planner-studio#1616). 1.3.0 loopt alle zeven tutorials na tegen de app op `main`, nl en en:
 tutorial 4 verliest de stap *Urenplanning aanzetten* (de instelling bestaat niet meer) en volgt de kloktijden van
 nu; tutorial 2, 3, 6 en 7 krijgen de huidige labels, getallen en gidslinks; tutorial 5 een controle die het
 stucwerk in uren herkent; tutorial 1 legt uit waarom een losse startmijlpaal aan het einde van de dag staat; de
 zinnen dat één klik de cursor achter de oude waarde zet zijn weg; alle beelden en alle 36 projectbestanden komen
 opnieuw uit de app. De bestaande ZIP's 1.2.0 tot en
-met 1.2.4 blijven intact; de nieuwe URL wordt
-`https://raw.githubusercontent.com/OpenAEC-Foundation/open-planner-studio-extensions/main/extensions/tutorials/tutorials-1.3.0.zip`.
+met 1.3.0 blijven intact; de nieuwe URL wordt
+`https://raw.githubusercontent.com/OpenAEC-Foundation/open-planner-studio-extensions/main/extensions/tutorials/tutorials-1.3.1.zip`.
 Dat geeft de nieuwe bytes een eigen versie en download-URL. De catalogus en het ZIP-manifest moeten
 exact hetzelfde id en versienummer hebben: de app weigert een verschil. `minAppVersion` blijft `2026.10.0`.
 
