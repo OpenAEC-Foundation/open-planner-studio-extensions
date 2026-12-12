@@ -65,7 +65,7 @@
       "minAppVersion": "2026.10.0",
       "repository": "https://github.com/OpenAEC-Foundation/open-planner-studio-extensions",
       "downloadUrl": "https://raw.githubusercontent.com/OpenAEC-Foundation/open-planner-studio-extensions/main/extensions/tutorials/tutorials-1.3.3.zip",
-      "sha256": "84e853a02d203f5a228eaed1230e695bdb9dcd17166cee76219b0e7e765aa2da",
+      "sha256": "146cec618ba9679d8ce71fb51c3496a6e89a7f6f0da8fa8f5f1cd513f08c7a35",
       "icon": "<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M22 10 12 5 2 10l10 5 10-5z'/><path d='M6 12v5c3 3 9 3 12 0v-5'/></svg>"
     }
   ]
