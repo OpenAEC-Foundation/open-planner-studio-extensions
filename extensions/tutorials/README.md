@@ -384,7 +384,11 @@ bestand en 48 MiB samen.
 
 ### Versie en bestaande installaties
 
-De bron levert versie **1.3.2**: tutorial 6 noemt de voortgang van de fase Fundering zoals de app haar toont, 80,6 %
+De bron levert versie **1.3.3**: een fase toont haar duur in de standaardmaat van het project, ook als haar taken
+in uren lopen (OpenAEC-Foundation/open-planner-studio#1693). In de aanbouw staat het project in dagen, dus Fundering
+toont 11,38d en later 12,63d en Ruwbouw 15,63d in plaats van 91u, 101u en 125u. Datums en speling veranderen niet;
+de beelden `tut-4-kloktijden`, `tut-5-overbezetting`, `tut-6-voortgang` en `tut-6-afwijking-gantt` en alle 36
+projectbestanden komen opnieuw uit de app. 1.3.2: tutorial 6 noemt de voortgang van de fase Fundering zoals de app haar toont, 80,6 %
 (6,75 van 8,375 werkdagen), in plaats van 81 %. 1.3.1: de app weegt de voortgang van fasen en rapporten met de exacte duur van een taak,
 niet meer afgerond op een tiende werkdag; *Gepland* telt de werktijd binnen de dag; de afwijking tegen de baseline
 telt werkuren en toont werkdagen met één decimaal (OpenAEC-Foundation/open-planner-studio#1680). Tutorial 6 en 7
@@ -398,8 +402,8 @@ nu; tutorial 2, 3, 6 en 7 krijgen de huidige labels, getallen en gidslinks; tuto
 stucwerk in uren herkent; tutorial 1 legt uit waarom een losse startmijlpaal aan het einde van de dag staat; de
 zinnen dat één klik de cursor achter de oude waarde zet zijn weg; alle beelden en alle 36 projectbestanden komen
 opnieuw uit de app. De bestaande ZIP's 1.2.0 tot en
-met 1.3.1 blijven intact; de nieuwe URL wordt
-`https://raw.githubusercontent.com/OpenAEC-Foundation/open-planner-studio-extensions/main/extensions/tutorials/tutorials-1.3.2.zip`.
+met 1.3.2 blijven intact; de nieuwe URL wordt
+`https://raw.githubusercontent.com/OpenAEC-Foundation/open-planner-studio-extensions/main/extensions/tutorials/tutorials-1.3.3.zip`.
 Dat geeft de nieuwe bytes een eigen versie en download-URL. De catalogus en het ZIP-manifest moeten
 exact hetzelfde id en versienummer hebben: de app weigert een verschil. `minAppVersion` blijft `2026.10.0`.
 
